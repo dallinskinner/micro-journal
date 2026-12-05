@@ -5,8 +5,9 @@ import { FeedList } from './feed-list';
 export const FEED_VIEW_TYPE = 'micro-journal-feed';
 
 export class FeedView extends ItemView {
-	/** The paged cards, replaced on each refresh. */
+	/** The cards, replaced when a different feed folder is chosen. */
 	private list?: FeedList;
+	private isClosed = false;
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -29,28 +30,30 @@ export class FeedView extends ItemView {
 	}
 
 	async onOpen() {
+		this.isClosed = false;
 		// A view restored at startup can open before the vault has finished loading.
-		this.app.workspace.onLayoutReady(() => this.refresh());
+		this.app.workspace.onLayoutReady(() => {
+			if (this.isClosed) return;
+			this.register(
+				this.store.subscribe(({ changed, folderChanged }) => {
+					if (folderChanged) this.reset();
+					else this.list?.update(changed);
+				}),
+			);
+			this.reset();
+		});
 	}
 
 	async onClose() {
+		this.isClosed = true;
 		this.clear();
 	}
 
-	/** Reads the feed folder again and starts over from the newest entry. */
-	refresh() {
+	/** Starts over from the newest entry. */
+	private reset() {
 		this.clear();
-		const entries = this.store.list();
-		if (entries.length === 0) {
-			this.contentEl.createEl('p', {
-				text: `No entries in "${this.store.folder}" yet.`,
-			});
-			return;
-		}
 		this.list = this.addChild(
-			new FeedList(this.app, this.contentEl, entries, this.getPageSize(), () =>
-				this.refresh(),
-			),
+			new FeedList(this.app, this.contentEl, this.store, this.getPageSize()),
 		);
 	}
 

@@ -160,3 +160,31 @@ export function nextPage<T extends EntrySortKey>(
 		: 0;
 	return start === -1 ? [] : entries.slice(start, start + size);
 }
+
+/**
+ * The entries to keep on screen after the feed changes: everything down to
+ * `last`, the end of what was loaded, but no more than `limit`. The limit stops
+ * a large burst of new files from rendering all at once.
+ */
+export function shownEntries<T extends EntrySortKey>(
+	entries: T[],
+	last: EntrySortKey,
+	limit: number,
+): T[] {
+	return entries
+		.filter((entry) => compareEntries(entry, last) <= 0)
+		.slice(0, limit);
+}
+
+/**
+ * Whether a change at `path` can change which notes are in the feed folder:
+ * a file directly in it, or the folder itself or one of its parents.
+ */
+export function affectsFeed(
+	path: string,
+	isFolder: boolean,
+	feedFolder: string,
+): boolean {
+	if (isFolder) return `${feedFolder}/`.startsWith(`${path}/`);
+	return path.slice(0, Math.max(path.lastIndexOf('/'), 0)) === feedFolder;
+}

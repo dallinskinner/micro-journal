@@ -2,7 +2,7 @@
 
 A feed of short text, photo and link entries, stored as markdown notes in your Obsidian vault.
 
-Micro Journal is in early development. So far you can post text entries and read them in the feed; live updates, photo posts and link posts are not built yet.
+Micro Journal is in early development. So far you can post text entries and read them in the feed; photo posts and link posts are not built yet.
 
 ## Posting
 
@@ -10,7 +10,7 @@ Select the **New entry** ribbon icon, or run **Micro Journal: New entry** from t
 
 ## Feed
 
-Select the **Open feed** ribbon icon, or run **Micro Journal: Open feed** from the command palette, to see your entries newest first, loaded a page at a time as you scroll. Run it again to refresh the feed. Each card can open its note or delete it, after asking, and selecting a tag searches for it.
+Select the **Open feed** ribbon icon, or run **Micro Journal: Open feed** from the command palette, to see your entries newest first, loaded a page at a time as you scroll. The feed updates itself when notes in the feed folder change. Each card can open its note or delete it, after asking, and selecting a tag searches for it.
 
 ## Settings
 

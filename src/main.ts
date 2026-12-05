@@ -10,10 +10,13 @@ import { FEED_VIEW_TYPE, FeedView } from './ui/feed-view';
 
 export default class MicroJournalPlugin extends Plugin {
 	settings!: MicroJournalSettings;
+	private store!: EntryStore;
 
 	async onload() {
 		await this.loadSettings();
-		const store = new EntryStore(this.app, () => this.settings.feedFolder);
+		const store = (this.store = this.addChild(
+			new EntryStore(this.app, () => this.settings.feedFolder),
+		));
 		this.registerView(FEED_VIEW_TYPE, (leaf) =>
 			new FeedView(leaf, store, () => this.settings.pageSize),
 		);
@@ -27,5 +30,6 @@ export default class MicroJournalPlugin extends Plugin {
 
 	async saveSettings() {
 		await this.saveData(this.settings);
+		this.store.settingsChanged();
 	}
 }

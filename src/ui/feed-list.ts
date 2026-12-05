@@ -1,91 +1,152 @@
-import { App, Component } from 'obsidian';
-import { nextPage } from '../entries/format';
-import type { Entry } from '../types';
+import { App, Component, TFile } from 'obsidian';
+import type { EntryStore } from '../entries/entry-store';
+import { nextPage, shownEntries } from '../entries/format';
+import type { Entry, EntrySortKey } from '../types';
 import { EntryCard } from './entry-card';
+import { keepScrollPosition } from './keep-scroll-position';
 
 /** How far below the visible area the next page starts loading. */
 const PRELOAD_MARGIN = '600px';
 
-/** The cards in the feed, loaded a page at a time while scrolling. */
+/** The cards in the feed, loaded a page at a time and kept up to date. */
 export class FeedList extends Component {
 	private listEl!: HTMLElement;
+	private emptyEl!: HTMLElement;
 	private sentinelEl!: HTMLElement;
 	private observer?: IntersectionObserver;
-	private last?: Entry;
-	private cardCount = 0;
-	private loading = false;
+	private cards = new Map<TFile, EntryCard>();
+	/** The end of what has been loaded. The next page starts after it. */
+	private last?: EntrySortKey;
+	/** Loading and updating both change the cards, so they take turns. */
+	private queue: Promise<void> = Promise.resolve();
+	private pagePending = false;
 	private isUnloaded = false;
 
 	constructor(
 		private app: App,
 		private scrollEl: HTMLElement,
-		private entries: Entry[],
+		private store: EntryStore,
 		private pageSize: number,
-		private onEmpty: () => void,
 	) {
 		super();
 	}
 
 	onload() {
+		this.emptyEl = this.scrollEl.createEl('p');
+		this.emptyEl.hide();
 		this.listEl = this.scrollEl.createDiv({ cls: 'micro-journal-feed' });
 		this.sentinelEl = this.scrollEl.createDiv({ cls: 'micro-journal-sentinel' });
 		this.observer = new IntersectionObserver(
 			(records) => {
-				if (records.some((record) => record.isIntersecting)) {
-					void this.loadPage();
-				}
+				if (records.some((record) => record.isIntersecting)) this.loadPage();
 			},
 			{ root: this.scrollEl, rootMargin: `0px 0px ${PRELOAD_MARGIN} 0px` },
 		);
 		this.register(() => this.observer?.disconnect());
-		void this.loadPage();
+		this.showEmptyMessage(this.store.list());
+		this.loadPage();
 	}
 
 	onunload() {
 		this.isUnloaded = true;
+		this.emptyEl.remove();
 		this.listEl.remove();
 		this.sentinelEl.remove();
 	}
 
-	private async loadPage() {
-		if (this.loading || this.isUnloaded) return;
-		const page = nextPage(this.entries, this.last, this.pageSize);
-		if (page.length === 0) return;
-		this.loading = true;
-		this.observer?.unobserve(this.sentinelEl);
-		this.last = page[page.length - 1];
-		const cards = page.map((entry) => this.addCard(entry));
-		// Cards have their real height only once their markdown has rendered.
-		await Promise.all(cards.map((card) => card.rendered));
-		this.loading = false;
+	/** Brings the cards in line with the vault. `changed` notes are redrawn. */
+	update(changed: Set<TFile>) {
+		this.enqueue(() => this.applyChanges(changed));
+	}
+
+	private enqueue(task: () => Promise<void>) {
+		this.queue = this.queue
+			.then(() => (this.isUnloaded ? undefined : task()))
+			.catch((error) => console.error('Micro Journal: could not update the feed', error));
+	}
+
+	private loadPage() {
+		if (this.pagePending) return;
+		this.pagePending = true;
+		let loaded = false;
+		this.enqueue(async () => {
+			const page = nextPage(this.store.list(), this.last, this.pageSize);
+			this.last = page[page.length - 1] ?? this.last;
+			const added = page
+				.filter((entry) => !this.cards.has(entry.file))
+				.map((entry) => {
+					const card = this.createCard(entry);
+					this.cards.set(entry.file, card);
+					this.listEl.appendChild(card.containerEl);
+					return card;
+				});
+			// Cards have their real height only once their markdown has rendered.
+			await Promise.all(added.map((card) => card.rendered));
+			loaded = page.length > 0;
+		});
+		this.enqueue(async () => {
+			this.pagePending = false;
+			if (loaded) this.watchSentinel();
+		});
+	}
+
+	private async applyChanges(changed: Set<TFile>) {
+		const entries = this.store.list();
+		const shown = this.last
+			? shownEntries(entries, this.last, this.cards.size + this.pageSize)
+			: [];
+		this.last = shown[shown.length - 1] ?? this.last;
+
+		// Render new and edited cards before showing them, so nothing collapses.
+		const fresh = new Map<TFile, EntryCard>();
+		for (const entry of shown) {
+			if (changed.has(entry.file) || !this.cards.has(entry.file)) {
+				fresh.set(entry.file, this.createCard(entry));
+			}
+		}
+		await Promise.all([...fresh.values()].map((card) => card.rendered));
+		if (this.isUnloaded) return;
+
+		const keep = new Set(shown.map((entry) => entry.file));
+		keepScrollPosition(this.scrollEl, this.cards, keep, () => {
+			for (const [file, card] of this.cards) {
+				if (!keep.has(file) || fresh.has(file)) this.removeCard(file, card);
+			}
+			for (const [file, card] of fresh) this.cards.set(file, card);
+			shown.forEach((entry, index) => {
+				const element = this.cards.get(entry.file)?.containerEl;
+				const current = this.listEl.children[index] ?? null;
+				if (element && element !== current) {
+					this.listEl.insertBefore(element, current);
+				}
+			});
+			this.showEmptyMessage(entries);
+		});
 		this.watchSentinel();
+	}
+
+	/** A card that has started rendering but isn't in the page yet. */
+	private createCard(entry: Entry): EntryCard {
+		const element = this.listEl.createEl('article');
+		element.detach();
+		return this.addChild(new EntryCard(element, this.app, entry));
+	}
+
+	private removeCard(file: TFile, card: EntryCard) {
+		this.cards.delete(file);
+		this.removeChild(card);
+		card.containerEl.remove();
+	}
+
+	private showEmptyMessage(entries: Entry[]) {
+		this.emptyEl.setText(`No entries in "${this.store.folder}" yet.`);
+		this.emptyEl.toggle(entries.length === 0);
 	}
 
 	/** Observing again reports the sentinel's position even if it hasn't changed. */
 	private watchSentinel() {
-		if (this.isUnloaded || this.loading) return;
+		if (this.isUnloaded) return;
 		this.observer?.unobserve(this.sentinelEl);
 		this.observer?.observe(this.sentinelEl);
-	}
-
-	private addCard(entry: Entry): EntryCard {
-		this.cardCount++;
-		return this.addChild(
-			new EntryCard(this.listEl.createEl('article'), this.app, entry, (card) =>
-				this.removeCard(card, entry),
-			),
-		);
-	}
-
-	private removeCard(card: EntryCard, entry: Entry) {
-		this.removeChild(card);
-		card.containerEl.remove();
-		this.entries = this.entries.filter((other) => other !== entry);
-		this.cardCount--;
-		if (this.cardCount === 0 && this.entries.length === 0) {
-			this.onEmpty();
-		} else {
-			this.watchSentinel();
-		}
 	}
 }

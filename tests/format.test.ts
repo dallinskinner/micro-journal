@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+	affectsFeed,
 	availableName,
 	buildNote,
 	compareEntries,
@@ -12,6 +13,7 @@ import {
 	parseFileStamp,
 	parsePostType,
 	resolveCreated,
+	shownEntries,
 } from '../src/entries/format.ts';
 
 const date = new Date(2026, 11, 5, 4, 8, 9);
@@ -110,4 +112,24 @@ void test('pages through entries without repeats or gaps', () => {
 	// The last rendered entry was deleted, and a newer one was added.
 	const changed = [6, 5, 3, 2, 1].map(make);
 	assert.deepEqual(created(nextPage(changed, make(4), 2)), [3, 2]);
+});
+
+void test('keeps what was loaded, plus newer entries, up to a limit', () => {
+	const make = (created: number) => ({ created, basename: String(created) });
+	const entries = [6, 5, 4, 3, 2].map(make);
+	const created = (shown: { created: number }[]) => shown.map((entry) => entry.created);
+	assert.deepEqual(created(shownEntries(entries, make(4), 10)), [6, 5, 4]);
+	assert.deepEqual(created(shownEntries(entries, make(2), 3)), [6, 5, 4]);
+	assert.deepEqual(created(shownEntries(entries, make(7), 3)), []);
+});
+
+void test('tells which changes can affect the feed', () => {
+	assert.equal(affectsFeed('Feed/a.md', false, 'Feed'), true);
+	assert.equal(affectsFeed('Feed/sub/a.md', false, 'Feed'), false);
+	assert.equal(affectsFeed('a.md', false, 'Feed'), false);
+	assert.equal(affectsFeed('Feed2/a.md', false, 'Feed'), false);
+	assert.equal(affectsFeed('A/Feed', true, 'A/Feed'), true);
+	assert.equal(affectsFeed('A', true, 'A/Feed'), true);
+	assert.equal(affectsFeed('A/Fe', true, 'A/Feed'), false);
+	assert.equal(affectsFeed('A/Feed/sub', true, 'A/Feed'), false);
 });

@@ -21,7 +21,6 @@ export class EntryCard extends MarkdownRenderChild {
 		containerEl: HTMLElement,
 		private app: App,
 		private entry: Entry,
-		private onDeleted: (card: EntryCard) => void,
 	) {
 		super(containerEl);
 	}
@@ -118,8 +117,8 @@ export class EntryCard extends MarkdownRenderChild {
 
 	private async delete() {
 		try {
+			// The feed removes the card when the vault reports the deletion.
 			await this.app.fileManager.trashFile(this.entry.file);
-			this.onDeleted(this);
 		} catch (error) {
 			console.error('Micro Journal: could not delete an entry', error);
 			new Notice('Could not delete the entry.');
