@@ -13,6 +13,8 @@ import { searchForTag } from './open-search';
 
 /** One entry in the feed. */
 export class EntryCard extends MarkdownRenderChild {
+	/** Settles when the card's markdown has been rendered, or has failed to. */
+	rendered: Promise<void> = Promise.resolve();
 	private isUnloaded = false;
 
 	constructor(
@@ -56,7 +58,7 @@ export class EntryCard extends MarkdownRenderChild {
 		}
 
 		this.registerDomEvent(card, 'click', (event) => this.handleLink(event));
-		void this.renderBody(body);
+		this.rendered = this.renderBody(body);
 	}
 
 	onunload() {

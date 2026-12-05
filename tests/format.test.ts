@@ -6,6 +6,7 @@ import {
 	compareEntries,
 	formatCreated,
 	formatFileStamp,
+	nextPage,
 	normalizeTags,
 	parseCreated,
 	parseFileStamp,
@@ -96,4 +97,17 @@ void test('builds a link note and quotes unsafe values', () => {
 		}),
 		'---\ntype: link\ncreated: 2026-12-05T04:08:09\ntags:\n  - "true"\nurl: "https://example.com"\ntitle: "A: \\"B\\"\\n---"\n---\n',
 	);
+});
+
+void test('pages through entries without repeats or gaps', () => {
+	const make = (created: number) => ({ created, basename: String(created) });
+	const entries = [5, 4, 3, 2, 1].map(make);
+	const created = (page: { created: number }[]) => page.map((entry) => entry.created);
+	assert.deepEqual(created(nextPage(entries, undefined, 2)), [5, 4]);
+	assert.deepEqual(created(nextPage(entries, make(4), 2)), [3, 2]);
+	assert.deepEqual(created(nextPage(entries, make(2), 2)), [1]);
+	assert.deepEqual(created(nextPage(entries, make(1), 2)), []);
+	// The last rendered entry was deleted, and a newer one was added.
+	const changed = [6, 5, 3, 2, 1].map(make);
+	assert.deepEqual(created(nextPage(changed, make(4), 2)), [3, 2]);
 });

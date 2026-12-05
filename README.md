@@ -2,7 +2,7 @@
 
 A feed of short text, photo and link entries, stored as markdown notes in your Obsidian vault.
 
-Micro Journal is in early development. So far you can post text entries and read them in the feed; paging, live updates, photo posts and link posts are not built yet.
+Micro Journal is in early development. So far you can post text entries and read them in the feed; live updates, photo posts and link posts are not built yet.
 
 ## Posting
 
@@ -10,7 +10,7 @@ Select the **New entry** ribbon icon, or run **Micro Journal: New entry** from t
 
 ## Feed
 
-Select the **Open feed** ribbon icon, or run **Micro Journal: Open feed** from the command palette, to see your entries newest first. Run it again to refresh the feed. Each card can open its note or delete it, after asking, and selecting a tag searches for it.
+Select the **Open feed** ribbon icon, or run **Micro Journal: Open feed** from the command palette, to see your entries newest first, loaded a page at a time as you scroll. Run it again to refresh the feed. Each card can open its note or delete it, after asking, and selecting a tag searches for it.
 
 ## Settings
 
@@ -25,3 +25,4 @@ Select the **Open feed** ribbon icon, or run **Micro Journal: Open feed** from t
 - `npm run dev:vault` to build into a vault. First copy `.env.example` to `.env` and set your vault's plugin folder.
 - `npm run build` for a production build.
 - `npm test` and `npm run lint` to check changes.
+- `npm run seed` to add 200 dummy entries to the vault in `.env`, and `npm run seed -- --clean` to delete them.

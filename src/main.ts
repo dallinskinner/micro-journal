@@ -14,7 +14,9 @@ export default class MicroJournalPlugin extends Plugin {
 	async onload() {
 		await this.loadSettings();
 		const store = new EntryStore(this.app, () => this.settings.feedFolder);
-		this.registerView(FEED_VIEW_TYPE, (leaf) => new FeedView(leaf, store));
+		this.registerView(FEED_VIEW_TYPE, (leaf) =>
+			new FeedView(leaf, store, () => this.settings.pageSize),
+		);
 		registerCommands(this);
 		this.addSettingTab(new MicroJournalSettingTab(this.app, this));
 	}

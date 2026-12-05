@@ -1,16 +1,17 @@
-import { Component, ItemView, WorkspaceLeaf } from 'obsidian';
+import { ItemView, WorkspaceLeaf } from 'obsidian';
 import type { EntryStore } from '../entries/entry-store';
-import { EntryCard } from './entry-card';
+import { FeedList } from './feed-list';
 
 export const FEED_VIEW_TYPE = 'micro-journal-feed';
 
 export class FeedView extends ItemView {
-	/** Parent of the rendered cards, replaced on each refresh. */
-	private cards?: Component;
+	/** The paged cards, replaced on each refresh. */
+	private list?: FeedList;
 
 	constructor(
 		leaf: WorkspaceLeaf,
 		private store: EntryStore,
+		private getPageSize: () => number,
 	) {
 		super(leaf);
 	}
@@ -36,7 +37,7 @@ export class FeedView extends ItemView {
 		this.clear();
 	}
 
-	/** Reads the feed folder again and redraws the cards. */
+	/** Reads the feed folder again and starts over from the newest entry. */
 	refresh() {
 		this.clear();
 		const entries = this.store.list();
@@ -46,23 +47,17 @@ export class FeedView extends ItemView {
 			});
 			return;
 		}
-		const feed = this.contentEl.createDiv({ cls: 'micro-journal-feed' });
-		const cards = (this.cards = this.addChild(new Component()));
-		for (const entry of entries) {
-			cards.addChild(
-				new EntryCard(feed.createEl('article'), this.app, entry, (card) => {
-					cards.removeChild(card);
-					card.containerEl.remove();
-					if (!feed.hasChildNodes()) this.refresh();
-				}),
-			);
-		}
+		this.list = this.addChild(
+			new FeedList(this.app, this.contentEl, entries, this.getPageSize(), () =>
+				this.refresh(),
+			),
+		);
 	}
 
 	/** Removes the cards and unloads whatever their markdown created. */
 	private clear() {
-		if (this.cards) this.removeChild(this.cards);
-		this.cards = undefined;
+		if (this.list) this.removeChild(this.list);
+		this.list = undefined;
 		this.contentEl.empty();
 	}
 }

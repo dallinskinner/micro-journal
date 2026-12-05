@@ -144,3 +144,19 @@ export function buildNote(content: NoteContent): string {
 	const body = content.body.replace(/^(?:[ \t]*\r?\n)+/, '').trimEnd();
 	return lines.join('\n') + (body ? `${body}\n` : '');
 }
+
+/**
+ * Up to `size` entries that come after `last` in feed order. `entries` must
+ * already be sorted. Continuing from an entry instead of a position means that
+ * added or deleted entries don't cause repeats or gaps.
+ */
+export function nextPage<T extends EntrySortKey>(
+	entries: T[],
+	last: EntrySortKey | undefined,
+	size: number,
+): T[] {
+	const start = last
+		? entries.findIndex((entry) => compareEntries(last, entry) < 0)
+		: 0;
+	return start === -1 ? [] : entries.slice(start, start + size);
+}

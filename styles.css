@@ -10,6 +10,10 @@
 	margin: 0 auto;
 }
 
+.micro-journal-sentinel {
+	height: 1px;
+}
+
 .micro-journal-card {
 	margin-bottom: var(--size-4-4);
 	padding: var(--size-4-3) var(--size-4-4);
