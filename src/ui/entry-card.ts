@@ -9,6 +9,7 @@ import {
 } from 'obsidian';
 import type { Entry } from '../types';
 import { ConfirmDeleteModal } from './confirm-delete-modal';
+import { addLinkBlock } from './link-block';
 import { searchForTag } from './open-search';
 
 /** One entry in the feed. */
@@ -44,6 +45,8 @@ export class EntryCard extends MarkdownRenderChild {
 		this.addAction(actions, 'trash-2', 'Delete entry', () => {
 			new ConfirmDeleteModal(this.app, this.entry.file, () => void this.delete()).open();
 		});
+
+		if (this.entry.link) addLinkBlock(card, this.entry.link);
 
 		const body = card.createDiv({
 			cls: 'micro-journal-card-body markdown-rendered',

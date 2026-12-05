@@ -1,12 +1,17 @@
 import { Modal, Notice, Setting } from 'obsidian';
 import { createEntry } from '../entries/entry-writer';
 import { normalizeTags } from '../entries/format';
+import { parseHttpUrl } from '../links/url';
 import type MicroJournalPlugin from '../main';
+import type { NoteContent } from '../types';
+import { addLinkFields, addTypeSwitch, ComposeType, LinkDraft } from './compose-fields';
 
-/** Quick compose window for a new text entry. */
+/** Quick compose window for a new entry. */
 export class ComposeModal extends Modal {
+	private type: ComposeType = 'text';
 	private body = '';
 	private tags = '';
+	private link: LinkDraft = { url: '', title: '' };
 	private saving = false;
 
 	constructor(private plugin: MicroJournalPlugin) {
@@ -17,12 +22,23 @@ export class ComposeModal extends Modal {
 		this.setTitle('New entry');
 		this.modalEl.addClass('micro-journal-compose');
 
+		const switchEl = this.contentEl.createDiv();
+		const link = addLinkFields(this.contentEl, this.link);
 		const textarea = this.contentEl.createEl('textarea', {
 			cls: 'micro-journal-compose-body',
-			attr: { rows: '8', placeholder: 'Write something…', 'aria-label': 'Entry text' },
+			attr: { rows: '8' },
 		});
 		textarea.addEventListener('input', () => {
 			this.body = textarea.value;
+		});
+
+		// What was typed is kept when switching back and forth.
+		addTypeSwitch(switchEl, this.type, (type) => {
+			this.type = type;
+			const isLink = type === 'link';
+			link.container.toggle(isLink);
+			textarea.placeholder = isLink ? 'Add a comment (optional)…' : 'Write something…';
+			(isLink ? link.urlInput : textarea).focus();
 		});
 
 		new Setting(this.contentEl)
@@ -46,27 +62,43 @@ export class ComposeModal extends Modal {
 			return false;
 		});
 
-		textarea.focus();
+		(this.type === 'link' ? link.urlInput : textarea).focus();
 	}
 
 	onClose() {
 		this.contentEl.empty();
 	}
 
+	/** The note to write, or a message saying what is missing. */
+	private buildContent(): NoteContent | string {
+		const content: NoteContent = {
+			type: this.type,
+			created: new Date(),
+			tags: normalizeTags(this.tags),
+			body: this.body,
+		};
+		if (this.type === 'text') {
+			return this.body.trim() ? content : 'Write something before posting.';
+		}
+		const url = parseHttpUrl(this.link.url);
+		if (!url) return 'Enter a URL that starts with http:// or https://.';
+		return { ...content, link: { url, title: this.link.title.trim() } };
+	}
+
 	private async post() {
 		if (this.saving) return;
-		if (this.body.trim() === '') {
-			new Notice('Write something before posting.');
+		const content = this.buildContent();
+		if (typeof content === 'string') {
+			new Notice(content);
 			return;
 		}
 		this.saving = true;
 		try {
-			const file = await createEntry(this.app, this.plugin.settings.feedFolder, {
-				type: 'text',
-				created: new Date(),
-				tags: normalizeTags(this.tags),
-				body: this.body,
-			});
+			const file = await createEntry(
+				this.app,
+				this.plugin.settings.feedFolder,
+				content,
+			);
 			new Notice(`Posted to ${file.path}`);
 			this.close();
 		} catch (error) {

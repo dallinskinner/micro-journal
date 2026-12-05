@@ -1,8 +1,39 @@
 .micro-journal-compose-body {
 	width: 100%;
 	min-height: 8em;
-	margin-bottom: var(--size-4-3);
+	margin: var(--size-4-3) 0;
 	resize: vertical;
+}
+
+.micro-journal-type-switch {
+	display: flex;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-3);
+}
+
+.micro-journal-card a.micro-journal-link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-3);
+	margin: var(--size-4-2) 0 var(--size-4-3);
+	padding: var(--size-4-3) var(--size-4-4);
+	/* Replaced by our own icon, which sits inside the padding. */
+	background-image: none;
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	text-decoration: none;
+}
+
+.micro-journal-link-icon {
+	display: flex;
+	flex-shrink: 0;
+	color: var(--text-muted);
+}
+
+.micro-journal-link-host {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
 }
 
 .micro-journal-feed {

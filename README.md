@@ -2,11 +2,11 @@
 
 A feed of short text, photo and link entries, stored as markdown notes in your Obsidian vault.
 
-Micro Journal is in early development. So far you can post text entries and read them in the feed; photo posts and link posts are not built yet.
+Micro Journal is in early development. So far you can post text and link entries and read them in the feed; photo posts and link previews are not built yet.
 
 ## Posting
 
-Select the **New entry** ribbon icon, or run **Micro Journal: New entry** from the command palette. Write your text, add tags if you like, and select **Post** (or press Ctrl+Enter, Cmd+Enter on Apple devices).
+Select the **New entry** ribbon icon, or run **Micro Journal: New entry** from the command palette. Choose **Text** or **Link**. For a text post, write your text. For a link post, enter a web address and, if you like, a title and a comment. Add tags if you like, and select **Post** (or press Ctrl+Enter, Cmd+Enter on Apple devices).
 
 ## Feed
 
