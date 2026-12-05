@@ -46,7 +46,7 @@ export class EntryCard extends MarkdownRenderChild {
 			new ConfirmDeleteModal(this.app, this.entry.file, () => void this.delete()).open();
 		});
 
-		if (this.entry.link) addLinkBlock(card, this.entry.link);
+		if (this.entry.link) addLinkBlock(this.app, card, this.entry.link, this.entry.file.path);
 
 		const body = card.createDiv({
 			cls: 'micro-journal-card-body markdown-rendered',

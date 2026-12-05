@@ -14,7 +14,7 @@ Use `node_modules/obsidian/obsidian.d.ts` as the reference for the Obsidian API.
 
 ## Tests
 
-`npm test` type-checks and runs `tests/` with `node:test` (needs Node 22.18 or later). Tested modules, such as `src/entries/format.ts`, must not import from `obsidian` at runtime.
+`npm test` type-checks and runs `tests/` with `node:test` (needs Node 22.18 or later). Tested modules, such as `src/entries/format.ts`, must not import from `obsidian` at runtime, and their runtime imports of other source files need the `.ts` extension.
 
 ## Development from WSL
 

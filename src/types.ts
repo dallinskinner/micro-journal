@@ -6,6 +6,10 @@ export type PostType = 'text' | 'photo' | 'link';
 export interface EntryLink {
 	url: string;
 	title?: string;
+	description?: string;
+	site?: string;
+	/** A `[[link]]` to an image in the vault. */
+	image?: string;
 }
 
 /** A note shown in the feed. */
@@ -24,13 +28,7 @@ export interface NoteContent {
 	tags: string[];
 	body: string;
 	/** Link entries only. */
-	link?: {
-		url: string;
-		title?: string;
-		description?: string;
-		site?: string;
-		image?: string;
-	};
+	link?: EntryLink;
 }
 
 /** The values entries are ordered by. */

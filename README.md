@@ -2,7 +2,7 @@
 
 A feed of short text, photo and link entries, stored as markdown notes in your Obsidian vault.
 
-Micro Journal is in early development. So far you can post text and link entries and read them in the feed; photo posts and link previews are not built yet.
+Micro Journal is in early development. So far you can post text and link entries and read them in the feed; photo posts are not built yet.
 
 ## Posting
 
@@ -12,11 +12,19 @@ Select the **New entry** ribbon icon, or run **Micro Journal: New entry** from t
 
 Select the **Open feed** ribbon icon, or run **Micro Journal: Open feed** from the command palette, to see your entries newest first, loaded a page at a time as you scroll. The feed updates itself when notes in the feed folder change. Each card can open its note or delete it, after asking, and selecting a tag searches for it.
 
+## Link previews
+
+With previews enabled, pasting a web address into a link post (or leaving the URL field) fills in a title, description, site name and image, which you can edit before posting.
+
+**Network use:** your device requests the linked page, and then the preview image it names, which may be on another server. Those websites see the requests, including your IP address. No third-party preview service is used. The image is saved in your vault as an attachment, so viewing the feed makes no preview requests.
+
+Some sites block these requests or provide no preview information. You can always post the plain link.
+
 ## Settings
 
 - **Feed folder:** the folder that holds your entries (default `Feed`). Subfolders are ignored.
 - **Entries per page:** how many entries the feed loads at a time.
-- **Fetch link previews:** off by default. Link previews are not built yet. Once they are, turning this on lets the plugin request a linked page from its website to get a title, description and image.
+- **Fetch link previews:** off until you enable it, here or in the prompt shown the first time you add a link. See [Link previews](#link-previews).
 
 ## Development
 

@@ -8,12 +8,15 @@ export interface MicroJournalSettings {
 	pageSize: number;
 	/** Whether the user has allowed network requests for link previews. */
 	fetchLinkPreviews: boolean;
+	/** Whether the user has answered the prompt to enable link previews. */
+	linkPreviewsAnswered: boolean;
 }
 
 export const DEFAULT_SETTINGS: MicroJournalSettings = {
 	feedFolder: 'Feed',
 	pageSize: 20,
 	fetchLinkPreviews: false,
+	linkPreviewsAnswered: false,
 };
 
 const MIN_PAGE_SIZE = 5;
@@ -43,6 +46,7 @@ export function parseSettings(data: unknown): MicroJournalSettings {
 		feedFolder: parseFolder(saved.feedFolder),
 		pageSize: parsePageSize(saved.pageSize),
 		fetchLinkPreviews: saved.fetchLinkPreviews === true,
+		linkPreviewsAnswered: saved.linkPreviewsAnswered === true,
 	};
 }
 
@@ -89,7 +93,7 @@ export class MicroJournalSettingTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName('Fetch link previews')
 			.setDesc(
-				'When you add a link, request the page from its website to get a title, description and image. The website sees a request from your device.',
+				'When you add a link, request the page and its preview image to fill in a title, description and image. The websites involved see requests from your device.',
 			)
 			.addToggle((toggle) =>
 				toggle

@@ -11,3 +11,10 @@ export function parseHttpUrl(value: unknown): string | null {
 		return null;
 	}
 }
+
+/** The target of a `[[link]]` property value, without any alias. */
+export function parseWikiLink(value: unknown): string | null {
+	if (typeof value !== 'string') return null;
+	const match = /^!?\[\[([^\]|]+)(?:\|[^\]]*)?\]\]$/.exec(value.trim());
+	return match?.[1]?.trim() || null;
+}

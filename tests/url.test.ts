@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseHttpUrl } from '../src/links/url.ts';
+import { parseHttpUrl, parseWikiLink } from '../src/links/url.ts';
 
 void test('accepts web addresses and normalises them', () => {
 	assert.equal(parseHttpUrl('  https://example.com  '), 'https://example.com/');
@@ -22,4 +22,12 @@ void test('rejects everything else', () => {
 	]) {
 		assert.equal(parseHttpUrl(value), null, String(value));
 	}
+});
+
+void test('reads the target of a link property', () => {
+	assert.equal(parseWikiLink('[[a b.jpg]]'), 'a b.jpg');
+	assert.equal(parseWikiLink('![[x/y.png|300]]'), 'x/y.png');
+	assert.equal(parseWikiLink('https://example.com/a.png'), null);
+	assert.equal(parseWikiLink('[[]]'), null);
+	assert.equal(parseWikiLink(undefined), null);
 });

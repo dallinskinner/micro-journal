@@ -5,13 +5,15 @@ import { parseHttpUrl } from '../links/url';
 import type MicroJournalPlugin from '../main';
 import type { NoteContent } from '../types';
 import { addLinkFields, addTypeSwitch, ComposeType, LinkDraft } from './compose-fields';
+import { LinkPreview } from './link-preview';
 
 /** Quick compose window for a new entry. */
 export class ComposeModal extends Modal {
 	private type: ComposeType = 'text';
 	private body = '';
 	private tags = '';
-	private link: LinkDraft = { url: '', title: '' };
+	private link: LinkDraft = { url: '', title: '', description: '', site: '' };
+	private preview?: LinkPreview;
 	private saving = false;
 
 	constructor(private plugin: MicroJournalPlugin) {
@@ -24,6 +26,7 @@ export class ComposeModal extends Modal {
 
 		const switchEl = this.contentEl.createDiv();
 		const link = addLinkFields(this.contentEl, this.link);
+		this.preview = new LinkPreview(this.plugin, link);
 		const textarea = this.contentEl.createEl('textarea', {
 			cls: 'micro-journal-compose-body',
 			attr: { rows: '8' },
@@ -66,6 +69,7 @@ export class ComposeModal extends Modal {
 	}
 
 	onClose() {
+		this.preview?.clear();
 		this.contentEl.empty();
 	}
 
@@ -82,7 +86,16 @@ export class ComposeModal extends Modal {
 		}
 		const url = parseHttpUrl(this.link.url);
 		if (!url) return 'Enter a URL that starts with http:// or https://.';
-		return { ...content, link: { url, title: this.link.title.trim() } };
+		const { title, description, site } = this.link;
+		return {
+			...content,
+			link: {
+				url,
+				title: title.trim(),
+				description: description.trim(),
+				site: site.trim(),
+			},
+		};
 	}
 
 	private async post() {
@@ -98,6 +111,7 @@ export class ComposeModal extends Modal {
 				this.app,
 				this.plugin.settings.feedFolder,
 				content,
+				content.link && this.preview?.imageFor(content.link.url),
 			);
 			new Notice(`Posted to ${file.path}`);
 			this.close();

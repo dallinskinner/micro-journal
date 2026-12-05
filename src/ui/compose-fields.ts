@@ -35,12 +35,22 @@ export function addTypeSwitch(
 export interface LinkDraft {
 	url: string;
 	title: string;
+	description: string;
+	site: string;
+}
+
+export interface LinkFields {
+	draft: LinkDraft;
+	container: HTMLElement;
+	urlInput: HTMLInputElement;
+	titleInput: HTMLInputElement;
 }
 
 /** The inputs only link posts have. Typing updates `draft`. */
-export function addLinkFields(parent: HTMLElement, draft: LinkDraft) {
+export function addLinkFields(parent: HTMLElement, draft: LinkDraft): LinkFields {
 	const container = parent.createDiv();
 	let urlInput!: HTMLInputElement;
+	let titleInput!: HTMLInputElement;
 	new Setting(container).setName('URL').addText((text) => {
 		urlInput = text.inputEl;
 		// Obsidian doesn't style `url` inputs. This still gets the URL keyboard on mobile.
@@ -51,10 +61,11 @@ export function addLinkFields(parent: HTMLElement, draft: LinkDraft) {
 			draft.url = value;
 		});
 	});
-	new Setting(container).setName('Title').addText((text) =>
+	new Setting(container).setName('Title').addText((text) => {
+		titleInput = text.inputEl;
 		text.setPlaceholder('Optional').onChange((value) => {
 			draft.title = value;
-		}),
-	);
-	return { container, urlInput };
+		});
+	});
+	return { draft, container, urlInput, titleInput };
 }

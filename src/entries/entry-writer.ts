@@ -1,4 +1,5 @@
 import { App, normalizePath, TFile } from 'obsidian';
+import type { PreviewImage } from '../links/fetch-preview';
 import type { NoteContent } from '../types';
 import { availableName, buildNote, formatFileStamp } from './format';
 
@@ -15,11 +16,26 @@ async function ensureFolder(app: App, folder: string): Promise<void> {
 	}
 }
 
+/** Saves an image where the vault keeps attachments for the note. */
+async function saveImage(
+	app: App,
+	name: string,
+	notePath: string,
+	image: PreviewImage,
+): Promise<TFile> {
+	const path = await app.fileManager.getAvailablePathForAttachment(
+		`${name}-preview.${image.extension}`,
+		notePath,
+	);
+	return app.vault.createBinary(path, image.data);
+}
+
 /** Saves a new entry note in the feed folder, named by its creation time. */
 export async function createEntry(
 	app: App,
 	feedFolder: string,
 	content: NoteContent,
+	previewImage?: PreviewImage,
 ): Promise<TFile> {
 	const folder = normalizePath(feedFolder);
 	await ensureFolder(app, folder);
@@ -28,5 +44,19 @@ export async function createEntry(
 		formatFileStamp(content.created),
 		(candidate) => app.vault.getAbstractFileByPath(pathFor(candidate)) !== null,
 	);
-	return app.vault.create(pathFor(name), buildNote(content));
+	const notePath = pathFor(name);
+	if (!previewImage || !content.link) {
+		return app.vault.create(notePath, buildNote(content));
+	}
+	// The image goes first, so it exists by the time the feed shows the note.
+	const image = await saveImage(app, name, notePath, previewImage);
+	try {
+		const target = app.metadataCache.fileToLinktext(image, notePath, false);
+		const link = { ...content.link, image: `[[${target}]]` };
+		return await app.vault.create(notePath, buildNote({ ...content, link }));
+	} catch (error) {
+		// Don't leave an image behind without its note.
+		await app.fileManager.trashFile(image);
+		throw error;
+	}
 }

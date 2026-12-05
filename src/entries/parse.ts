@@ -6,8 +6,15 @@ import { normalizeTags, parsePostType, resolveCreated } from './format';
 function parseLink(frontmatter: FrontMatterCache | undefined): EntryLink | undefined {
 	const url = parseHttpUrl(frontmatter?.url);
 	if (!url) return undefined;
-	const title: unknown = frontmatter?.title;
-	return { url, title: (typeof title === 'string' && title.trim()) || undefined };
+	const text = (value: unknown) =>
+		(typeof value === 'string' && value.trim()) || undefined;
+	return {
+		url,
+		title: text(frontmatter?.title),
+		description: text(frontmatter?.description),
+		site: text(frontmatter?.site),
+		image: text(frontmatter?.image),
+	};
 }
 
 /** Describes a note as a feed entry. Missing or invalid properties get fallbacks. */

@@ -1,5 +1,7 @@
 {
 	"compilerOptions": {
+		"noEmit": true,
+		"allowImportingTsExtensions": true,
 		"inlineSourceMap": true,
 		"inlineSources": true,
 		"module": "ESNext",
