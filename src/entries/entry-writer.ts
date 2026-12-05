@@ -1,7 +1,17 @@
 import { App, normalizePath, TFile } from 'obsidian';
 import type { PreviewImage } from '../links/fetch-preview';
+import { imageExtension } from '../photos/image-types';
+import { composePhotoBody } from '../photos/photo-body';
 import type { NoteContent } from '../types';
 import { availableName, buildNote, formatFileStamp } from './format';
+
+/** Files saved along with a new entry. */
+export interface Attachments {
+	/** Photo entries: the images, in the order they are shown. */
+	photos?: File[];
+	/** Link entries: the downloaded preview image. */
+	preview?: PreviewImage;
+}
 
 /** Creates the folder and any missing parents. */
 async function ensureFolder(app: App, folder: string): Promise<void> {
@@ -16,18 +26,57 @@ async function ensureFolder(app: App, folder: string): Promise<void> {
 	}
 }
 
-/** Saves an image where the vault keeps attachments for the note. */
-async function saveImage(
+/** Saves a file where the vault keeps attachments for the note. */
+async function saveAttachment(
+	app: App,
+	filename: string,
+	notePath: string,
+	data: ArrayBuffer,
+): Promise<TFile> {
+	const path = await app.fileManager.getAvailablePathForAttachment(filename, notePath);
+	return app.vault.createBinary(path, data);
+}
+
+/** Saves the attachments and returns the note content that refers to them. */
+async function addAttachments(
 	app: App,
 	name: string,
 	notePath: string,
-	image: PreviewImage,
-): Promise<TFile> {
-	const path = await app.fileManager.getAvailablePathForAttachment(
-		`${name}-preview.${image.extension}`,
-		notePath,
-	);
-	return app.vault.createBinary(path, image.data);
+	content: NoteContent,
+	{ photos = [], preview }: Attachments,
+	saved: TFile[],
+): Promise<NoteContent> {
+	const embeds: string[] = [];
+	for (const [index, photo] of photos.entries()) {
+		const extension = imageExtension(photo.type, photo.name);
+		if (!extension) throw new Error(`"${photo.name}" is not a supported image.`);
+		const file = await saveAttachment(
+			app,
+			`${name}-photo-${index + 1}.${extension}`,
+			notePath,
+			await photo.arrayBuffer(),
+		);
+		saved.push(file);
+		// Follows the user's link format settings.
+		const link = app.fileManager.generateMarkdownLink(file, notePath);
+		embeds.push(link.startsWith('!') ? link : `!${link}`);
+	}
+	if (embeds.length > 0) {
+		content = { ...content, body: composePhotoBody(embeds, content.body) };
+	}
+	if (preview && content.link) {
+		const file = await saveAttachment(
+			app,
+			`${name}-preview.${preview.extension}`,
+			notePath,
+			preview.data,
+		);
+		saved.push(file);
+		// Properties only hold `[[links]]`, whatever the format settings say.
+		const target = app.metadataCache.fileToLinktext(file, notePath, false);
+		content = { ...content, link: { ...content.link, image: `[[${target}]]` } };
+	}
+	return content;
 }
 
 /** Saves a new entry note in the feed folder, named by its creation time. */
@@ -35,7 +84,7 @@ export async function createEntry(
 	app: App,
 	feedFolder: string,
 	content: NoteContent,
-	previewImage?: PreviewImage,
+	attachments: Attachments = {},
 ): Promise<TFile> {
 	const folder = normalizePath(feedFolder);
 	await ensureFolder(app, folder);
@@ -45,18 +94,21 @@ export async function createEntry(
 		(candidate) => app.vault.getAbstractFileByPath(pathFor(candidate)) !== null,
 	);
 	const notePath = pathFor(name);
-	if (!previewImage || !content.link) {
-		return app.vault.create(notePath, buildNote(content));
-	}
-	// The image goes first, so it exists by the time the feed shows the note.
-	const image = await saveImage(app, name, notePath, previewImage);
+	const saved: TFile[] = [];
 	try {
-		const target = app.metadataCache.fileToLinktext(image, notePath, false);
-		const link = { ...content.link, image: `[[${target}]]` };
-		return await app.vault.create(notePath, buildNote({ ...content, link }));
+		// Attachments go first, so they exist by the time the feed shows the note.
+		const complete = await addAttachments(
+			app,
+			name,
+			notePath,
+			content,
+			attachments,
+			saved,
+		);
+		return await app.vault.create(notePath, buildNote(complete));
 	} catch (error) {
-		// Don't leave an image behind without its note.
-		await app.fileManager.trashFile(image);
+		// Don't leave attachments behind without their note.
+		for (const file of saved) await app.fileManager.trashFile(file);
 		throw error;
 	}
 }

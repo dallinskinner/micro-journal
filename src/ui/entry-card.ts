@@ -6,7 +6,10 @@ import {
 	MarkdownRenderer,
 	Notice,
 	setIcon,
+	TFile,
 } from 'obsidian';
+import { findUnusedImages } from '../entries/attachments';
+import { splitLeadingEmbeds } from '../photos/photo-body';
 import type { Entry } from '../types';
 import { ConfirmDeleteModal } from './confirm-delete-modal';
 import { addLinkBlock } from './link-block';
@@ -42,9 +45,7 @@ export class EntryCard extends MarkdownRenderChild {
 			const where = Keymap.isModEvent(event) || 'tab';
 			void this.app.workspace.getLeaf(where).openFile(this.entry.file);
 		});
-		this.addAction(actions, 'trash-2', 'Delete entry', () => {
-			new ConfirmDeleteModal(this.app, this.entry.file, () => void this.delete()).open();
-		});
+		this.addAction(actions, 'trash-2', 'Delete entry', () => void this.confirmDelete());
 
 		if (this.entry.link) addLinkBlock(this.app, card, this.entry.link, this.entry.file.path);
 
@@ -86,17 +87,26 @@ export class EntryCard extends MarkdownRenderChild {
 			const content = await this.app.vault.cachedRead(this.entry.file);
 			if (this.isUnloaded) return;
 			const markdown = content.slice(getFrontMatterInfo(content).contentStart);
-			await MarkdownRenderer.render(
-				this.app,
-				markdown,
-				body,
-				this.entry.file.path,
-				this,
-			);
+			if (this.entry.type !== 'photo') {
+				await this.render(markdown, body);
+				return;
+			}
+			const { embeds, rest } = splitLeadingEmbeds(markdown);
+			if (embeds.length > 0) {
+				const grid = body.createDiv({ cls: 'micro-journal-photos' });
+				grid.toggleClass('is-grid', embeds.length > 1);
+				// A paragraph each, so every image is its own grid cell.
+				await this.render(embeds.join('\n\n'), grid);
+			}
+			await this.render(rest, body.createDiv());
 		} catch (error) {
 			console.error('Micro Journal: could not display an entry', error);
 			body.setText('Could not display this entry.');
 		}
+	}
+
+	private render(markdown: string, el: HTMLElement): Promise<void> {
+		return MarkdownRenderer.render(this.app, markdown, el, this.entry.file.path, this);
 	}
 
 	/** Links to notes and tags don't work in a custom view unless handled here. */
@@ -118,13 +128,35 @@ export class EntryCard extends MarkdownRenderChild {
 		}
 	}
 
-	private async delete() {
+	private async confirmDelete() {
+		const { file } = this.entry;
+		let images: TFile[] = [];
+		try {
+			images = await findUnusedImages(this.app, file);
+		} catch (error) {
+			// Without a reliable answer, the images are kept.
+			console.error('Micro Journal: could not check which images are used', error);
+		}
+		new ConfirmDeleteModal(this.app, file, images, (chosen) =>
+			void this.delete(chosen),
+		).open();
+	}
+
+	private async delete(images: TFile[]) {
+		const { fileManager } = this.app;
 		try {
 			// The feed removes the card when the vault reports the deletion.
-			await this.app.fileManager.trashFile(this.entry.file);
+			await fileManager.trashFile(this.entry.file);
 		} catch (error) {
 			console.error('Micro Journal: could not delete an entry', error);
 			new Notice('Could not delete the entry.');
+			return;
+		}
+		try {
+			for (const image of images) await fileManager.trashFile(image);
+		} catch (error) {
+			console.error('Micro Journal: could not delete an image', error);
+			new Notice('The entry was deleted, but not all of its images.');
 		}
 	}
 }

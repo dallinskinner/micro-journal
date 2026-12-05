@@ -1,19 +1,21 @@
 import { Modal, Notice, Setting } from 'obsidian';
-import { createEntry } from '../entries/entry-writer';
+import { Attachments, createEntry } from '../entries/entry-writer';
 import { normalizeTags } from '../entries/format';
 import { parseHttpUrl } from '../links/url';
 import type MicroJournalPlugin from '../main';
-import type { NoteContent } from '../types';
-import { addLinkFields, addTypeSwitch, ComposeType, LinkDraft } from './compose-fields';
+import type { NoteContent, PostType } from '../types';
+import { addLinkFields, addTypeSwitch, LinkDraft } from './compose-fields';
 import { LinkPreview } from './link-preview';
+import { PhotoPicker } from './photo-picker';
 
 /** Quick compose window for a new entry. */
 export class ComposeModal extends Modal {
-	private type: ComposeType = 'text';
+	private type: PostType = 'text';
 	private body = '';
 	private tags = '';
 	private link: LinkDraft = { url: '', title: '', description: '', site: '' };
 	private preview?: LinkPreview;
+	private photos?: PhotoPicker;
 	private saving = false;
 
 	constructor(private plugin: MicroJournalPlugin) {
@@ -25,6 +27,7 @@ export class ComposeModal extends Modal {
 		this.modalEl.addClass('micro-journal-compose');
 
 		const switchEl = this.contentEl.createDiv();
+		const photos = (this.photos = new PhotoPicker(this.contentEl));
 		const link = addLinkFields(this.contentEl, this.link);
 		this.preview = new LinkPreview(this.plugin, link);
 		const textarea = this.contentEl.createEl('textarea', {
@@ -35,13 +38,23 @@ export class ComposeModal extends Modal {
 			this.body = textarea.value;
 		});
 
-		// What was typed is kept when switching back and forth.
+		const prompts: Record<PostType, string> = {
+			text: 'Write something…',
+			photo: 'Add a caption (optional)…',
+			link: 'Add a comment (optional)…',
+		};
+		const focus: Record<PostType, () => void> = {
+			text: () => textarea.focus(),
+			photo: () => photos.focus(),
+			link: () => link.urlInput.focus(),
+		};
+		// What was entered is kept when switching between types.
 		addTypeSwitch(switchEl, this.type, (type) => {
 			this.type = type;
-			const isLink = type === 'link';
-			link.container.toggle(isLink);
-			textarea.placeholder = isLink ? 'Add a comment (optional)…' : 'Write something…';
-			(isLink ? link.urlInput : textarea).focus();
+			photos.containerEl.toggle(type === 'photo');
+			link.container.toggle(type === 'link');
+			textarea.placeholder = prompts[type];
+			focus[type]();
 		});
 
 		new Setting(this.contentEl)
@@ -65,11 +78,12 @@ export class ComposeModal extends Modal {
 			return false;
 		});
 
-		(this.type === 'link' ? link.urlInput : textarea).focus();
+		focus[this.type]();
 	}
 
 	onClose() {
 		this.preview?.clear();
+		this.photos?.clear();
 		this.contentEl.empty();
 	}
 
@@ -84,6 +98,9 @@ export class ComposeModal extends Modal {
 		if (this.type === 'text') {
 			return this.body.trim() ? content : 'Write something before posting.';
 		}
+		if (this.type === 'photo') {
+			return this.photos?.files.length ? content : 'Add a photo before posting.';
+		}
 		const url = parseHttpUrl(this.link.url);
 		if (!url) return 'Enter a URL that starts with http:// or https://.';
 		const { title, description, site } = this.link;
@@ -95,6 +112,14 @@ export class ComposeModal extends Modal {
 				description: description.trim(),
 				site: site.trim(),
 			},
+		};
+	}
+
+	/** Only the files that belong to the type being posted. */
+	private attachments(content: NoteContent): Attachments {
+		return {
+			photos: content.type === 'photo' ? this.photos?.files : undefined,
+			preview: content.link && this.preview?.imageFor(content.link.url),
 		};
 	}
 
@@ -111,7 +136,7 @@ export class ComposeModal extends Modal {
 				this.app,
 				this.plugin.settings.feedFolder,
 				content,
-				content.link && this.preview?.imageFor(content.link.url),
+				this.attachments(content),
 			);
 			new Notice(`Posted to ${file.path}`);
 			this.close();

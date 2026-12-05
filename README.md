@@ -2,15 +2,15 @@
 
 A feed of short text, photo and link entries, stored as markdown notes in your Obsidian vault.
 
-Micro Journal is in early development. So far you can post text and link entries and read them in the feed; photo posts are not built yet.
+Micro Journal is in early development. So far you can post text and link entries and read them in the feed; pasting photos is not built yet.
 
 ## Posting
 
-Select the **New entry** ribbon icon, or run **Micro Journal: New entry** from the command palette. Choose **Text** or **Link**. For a text post, write your text. For a link post, enter a web address and, if you like, a title and a comment. Add tags if you like, and select **Post** (or press Ctrl+Enter, Cmd+Enter on Apple devices).
+Select the **New entry** ribbon icon, or run **Micro Journal: New entry** from the command palette. Choose **Text**, **Photo** or **Link**. For a text post, write your text. For a photo post, select **Add photos**, pick one or more images and, if you like, write a caption. Images are saved, at their original size, to your vault's attachment location when you post. For a link post, enter a web address and, if you like, a title and a comment. Add tags if you like, and select **Post** (or press Ctrl+Enter, Cmd+Enter on Apple devices).
 
 ## Feed
 
-Select the **Open feed** ribbon icon, or run **Micro Journal: Open feed** from the command palette, to see your entries newest first, loaded a page at a time as you scroll. The feed updates itself when notes in the feed folder change. Each card can open its note or delete it, after asking, and selecting a tag searches for it.
+Select the **Open feed** ribbon icon, or run **Micro Journal: Open feed** from the command palette, to see your entries newest first, loaded a page at a time as you scroll. The feed updates itself when notes in the feed folder change. Photo posts with several images show them in a two-column grid. Each card can open its note or delete it, after asking whether to also delete images no other note or canvas uses, and selecting a tag searches for it.
 
 ## Link previews
 

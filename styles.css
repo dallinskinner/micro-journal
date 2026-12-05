@@ -69,6 +69,64 @@
 	border-radius: var(--radius-s);
 }
 
+.micro-journal-thumbnails {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+	margin-top: var(--size-4-2);
+}
+
+.micro-journal-thumbnail {
+	position: relative;
+}
+
+.micro-journal-thumbnail img {
+	display: block;
+	width: 96px;
+	height: 96px;
+	object-fit: cover;
+	border-radius: var(--radius-m);
+}
+
+.micro-journal-thumbnail button.micro-journal-thumbnail-remove {
+	position: absolute;
+	top: var(--size-4-1);
+	right: var(--size-4-1);
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 50%;
+}
+
+.micro-journal-photos p {
+	margin: var(--size-4-2) 0;
+}
+
+.micro-journal-photos .internal-embed,
+.micro-journal-photos img {
+	display: block;
+	width: 100%;
+}
+
+.micro-journal-photos.is-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--size-4-2);
+	margin: var(--size-4-2) 0;
+}
+
+.micro-journal-photos.is-grid p {
+	margin: 0;
+}
+
+/* Square cells have their size before the images load, so nothing jumps. */
+.micro-journal-photos.is-grid img {
+	height: auto;
+	aspect-ratio: 1;
+	object-fit: cover;
+	border-radius: var(--radius-m);
+}
+
 .micro-journal-feed {
 	max-width: var(--file-line-width);
 	margin: 0 auto;
