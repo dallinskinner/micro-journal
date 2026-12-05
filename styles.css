@@ -4,3 +4,40 @@
 	margin-bottom: var(--size-4-3);
 	resize: vertical;
 }
+
+.micro-journal-feed {
+	max-width: var(--file-line-width);
+	margin: 0 auto;
+}
+
+.micro-journal-card {
+	margin-bottom: var(--size-4-4);
+	padding: var(--size-4-3) var(--size-4-4);
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-l);
+	overflow-wrap: anywhere;
+	user-select: text;
+}
+
+.micro-journal-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.micro-journal-card-actions {
+	display: flex;
+	gap: var(--size-4-1);
+}
+
+.micro-journal-card-body img {
+	max-width: 100%;
+}
+
+.micro-journal-card-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+}

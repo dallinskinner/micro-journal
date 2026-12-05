@@ -1,9 +1,13 @@
-import { ItemView, WorkspaceLeaf } from 'obsidian';
+import { Component, ItemView, WorkspaceLeaf } from 'obsidian';
 import type { EntryStore } from '../entries/entry-store';
+import { EntryCard } from './entry-card';
 
 export const FEED_VIEW_TYPE = 'micro-journal-feed';
 
 export class FeedView extends ItemView {
+	/** Parent of the rendered cards, replaced on each refresh. */
+	private cards?: Component;
+
 	constructor(
 		leaf: WorkspaceLeaf,
 		private store: EntryStore,
@@ -29,21 +33,36 @@ export class FeedView extends ItemView {
 	}
 
 	async onClose() {
-		this.contentEl.empty();
+		this.clear();
 	}
 
-	/** Reads the feed folder again and redraws the list. */
+	/** Reads the feed folder again and redraws the cards. */
 	refresh() {
-		const { contentEl } = this;
-		contentEl.empty();
+		this.clear();
 		const entries = this.store.list();
 		if (entries.length === 0) {
-			contentEl.createEl('p', { text: `No entries in "${this.store.folder}" yet.` });
+			this.contentEl.createEl('p', {
+				text: `No entries in "${this.store.folder}" yet.`,
+			});
 			return;
 		}
-		const list = contentEl.createEl('ul');
+		const feed = this.contentEl.createDiv({ cls: 'micro-journal-feed' });
+		const cards = (this.cards = this.addChild(new Component()));
 		for (const entry of entries) {
-			list.createEl('li', { text: `${entry.basename} (${entry.type})` });
+			cards.addChild(
+				new EntryCard(feed.createEl('article'), this.app, entry, (card) => {
+					cards.removeChild(card);
+					card.containerEl.remove();
+					if (!feed.hasChildNodes()) this.refresh();
+				}),
+			);
 		}
+	}
+
+	/** Removes the cards and unloads whatever their markdown created. */
+	private clear() {
+		if (this.cards) this.removeChild(this.cards);
+		this.cards = undefined;
+		this.contentEl.empty();
 	}
 }
