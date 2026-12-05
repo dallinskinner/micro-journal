@@ -1,0 +1,6 @@
+.micro-journal-compose-body {
+	width: 100%;
+	min-height: 8em;
+	margin-bottom: var(--size-4-3);
+	resize: vertical;
+}
