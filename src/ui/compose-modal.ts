@@ -3,6 +3,8 @@ import { Attachments, createEntry } from '../entries/entry-writer';
 import { normalizeTags } from '../entries/format';
 import { parseHttpUrl } from '../links/url';
 import type MicroJournalPlugin from '../main';
+import { imageExtension } from '../photos/image-types';
+import { pastedImages } from '../photos/paste';
 import type { NoteContent, PostType } from '../types';
 import { addLinkFields, addTypeSwitch, LinkDraft } from './compose-fields';
 import { LinkPreview } from './link-preview';
@@ -16,6 +18,7 @@ export class ComposeModal extends Modal {
 	private link: LinkDraft = { url: '', title: '', description: '', site: '' };
 	private preview?: LinkPreview;
 	private photos?: PhotoPicker;
+	private stopPasteListener?: () => void;
 	private saving = false;
 
 	constructor(private plugin: MicroJournalPlugin) {
@@ -49,13 +52,32 @@ export class ComposeModal extends Modal {
 			link: () => link.urlInput.focus(),
 		};
 		// What was entered is kept when switching between types.
-		addTypeSwitch(switchEl, this.type, (type) => {
+		const selectType = addTypeSwitch(switchEl, this.type, (type) => {
 			this.type = type;
 			photos.containerEl.toggle(type === 'photo');
 			link.container.toggle(type === 'link');
 			textarea.placeholder = prompts[type];
 			focus[type]();
 		});
+
+		// On the document, so pasting works even when no field has focus.
+		const doc = this.modalEl.doc;
+		const onPaste = (event: ClipboardEvent) => {
+			const data = event.clipboardData;
+			if (!data) return;
+			const images = pastedImages(data.getData('text/plain'), Array.from(data.files));
+			if (images.length === 0) return;
+			event.preventDefault();
+			// Unsupported images get a notice, without changing the post type.
+			const usable = images.some((file) => imageExtension(file.type, file.name));
+			if (usable && this.type !== 'photo') {
+				selectType('photo');
+				textarea.focus();
+			}
+			photos.add(images);
+		};
+		doc.addEventListener('paste', onPaste);
+		this.stopPasteListener = () => doc.removeEventListener('paste', onPaste);
 
 		new Setting(this.contentEl)
 			.setName('Tags')
@@ -82,6 +104,7 @@ export class ComposeModal extends Modal {
 	}
 
 	onClose() {
+		this.stopPasteListener?.();
 		this.preview?.clear();
 		this.photos?.clear();
 		this.contentEl.empty();

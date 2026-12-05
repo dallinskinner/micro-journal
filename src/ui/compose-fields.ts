@@ -7,12 +7,12 @@ const TYPE_LABELS: Record<PostType, string> = {
 	link: 'Link',
 };
 
-/** A row of buttons for choosing the post type. */
+/** A row of buttons for choosing the post type. Returns a function that chooses one. */
 export function addTypeSwitch(
 	parent: HTMLElement,
 	initial: PostType,
 	onChange: (type: PostType) => void,
-) {
+): (type: PostType) => void {
 	const row = parent.createDiv({ cls: 'micro-journal-type-switch' });
 	const buttons = new Map<PostType, HTMLButtonElement>();
 	const select = (type: PostType) => {
@@ -31,6 +31,7 @@ export function addTypeSwitch(
 		buttons.set(type, button);
 	}
 	select(initial);
+	return select;
 }
 
 export interface LinkDraft {

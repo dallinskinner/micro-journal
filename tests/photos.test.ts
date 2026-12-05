@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { imageExtension, isImageExtension } from '../src/photos/image-types.ts';
+import { pastedImages } from '../src/photos/paste.ts';
 import { composePhotoBody, splitLeadingEmbeds } from '../src/photos/photo-body.ts';
 
 void test('chooses an extension for displayable images only', () => {
@@ -26,4 +27,14 @@ void test('separates leading embeds from the caption', () => {
 	});
 	assert.deepEqual(splitLeadingEmbeds('Hi ![[a.jpg]]'), { embeds: [], rest: 'Hi ![[a.jpg]]' });
 	assert.deepEqual(splitLeadingEmbeds('![[a.jpg]]'), { embeds: ['![[a.jpg]]'], rest: '' });
+});
+
+void test('takes images from a paste unless it is really text', () => {
+	const image = { type: 'image/png', name: 'image.png' };
+	const heic = { type: 'image/heic', name: 'a.heic' };
+	const pdf = { type: 'application/pdf', name: 'a.pdf' };
+	assert.deepEqual(pastedImages('', [image, pdf, heic]), [image, heic]);
+	assert.deepEqual(pastedImages('image.png\n', [image]), [image]);
+	assert.deepEqual(pastedImages('Copied cells', [image]), []);
+	assert.deepEqual(pastedImages('https://example.com', []), []);
 });
