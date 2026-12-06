@@ -1,6 +1,6 @@
 {
 	"name": "micro-journal",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "A feed of short text, photo and link entries stored as notes in your vault.",
 	"main": "main.js",
 	"type": "module",
