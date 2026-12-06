@@ -219,6 +219,7 @@
 }
 
 .micro-journal-card-date {
+	margin-top: var(--size-4-2);
 	color: var(--micro-journal-meta-text);
 	font-size: var(--font-ui-small);
 }
