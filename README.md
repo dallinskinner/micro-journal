@@ -1,36 +1,73 @@
 # Micro Journal
 
-A feed of short text, photo and link entries, stored as markdown notes in your Obsidian vault.
+A Tumblr-style feed over your Obsidian vault. Post short text, photos and links, and scroll back through them newest first. Every entry is an ordinary markdown note.
 
-Micro Journal is in early development. It is still being polished.
+Developed and tried on Windows. It has not been tested on iPhone or iPad yet.
 
 ## Posting
 
-Select the **New entry** ribbon icon, or run **Micro Journal: New entry** from the command palette. Choose **Text**, **Photo** or **Link**. For a text post, write your text. For a photo post, select **Add photos**, pick one or more images, or paste them, and write a caption if you like. Pasting an image while writing another type of post switches to **Photo**. Images are saved, at their original size, to your vault's attachment location when you post. For a link post, enter a web address and, if you like, a title and a comment. Add tags if you like, and select **Post** (or press Ctrl+Enter, Cmd+Enter on Apple devices).
+Open the compose window with the **New entry** ribbon icon, the **Micro Journal: New entry** command, or the button at the top of the feed. Choose a type:
+
+- **Text:** write your text.
+- **Photo:** select **Add photos** or paste images, and write a caption if you like. Pasting an image while writing another type of post switches to **Photo**.
+- **Link:** enter a web address and, if you like, a title and a comment.
+
+Add tags if you like, and select **Post** (or press Ctrl+Enter, Cmd+Enter on Apple devices).
+
+If you close the window before posting, your draft is kept until you post it, select **Discard**, or quit Obsidian.
 
 ## Feed
 
-Select the **Open feed** ribbon icon, or run **Micro Journal: Open feed** from the command palette, to see your entries newest first, loaded a page at a time as you scroll. The feed updates itself when notes in the feed folder change. Photo posts with several images show them in a two-column grid. Each card can open its note or delete it, after asking whether to also delete images no other note or canvas uses, and selecting a tag searches for it.
+Open it with the **Open feed** ribbon icon or the **Micro Journal: Open feed** command. Entries load a page at a time as you scroll, and the feed updates itself when notes in the feed folder change.
+
+Each card can open its note or delete it. Deleting asks first, and offers to delete the entry's images that no other note or canvas uses. References kept elsewhere, such as in other plugins' data, are not detected. Selecting a tag searches for it, using a part of Obsidian's search that plugins are not officially offered, so a future update could break it.
+
+## Entry format
+
+Entries are notes directly in the feed folder (subfolders are ignored), named by local time, such as `2026-12-05-145812.md`:
+
+```markdown
+---
+type: link
+created: 2026-12-05T14:58:12
+tags:
+  - reading
+url: "https://example.com/article"
+title: "An article"
+description: "A short summary"
+site: "Example"
+image: "[[2026-12-05-145812-preview.jpg]]"
+---
+Your comment.
+```
+
+`type` is `text`, `photo` or `link`. Photo entries have their image embeds at the top, followed by the caption. Notes you add by hand without these properties show as text.
 
 ## Link previews
 
 With previews enabled, pasting a web address into a link post (or leaving the URL field) fills in a title, description, site name and image, which you can edit before posting.
 
-**Network use:** your device requests the linked page, and then the preview image it names, which may be on another server. Those websites see the requests, including your IP address. No third-party preview service is used. The image is saved in your vault as an attachment, so viewing the feed makes no preview requests.
+**Network use:** your device requests the linked page, and then the preview image it names, which may be on another server. Those websites see the requests, including your IP address. No third-party preview service is used, and the plugin makes no other network requests of its own. The image is saved in your vault as an attachment, so viewing the feed makes no preview requests. Content you put in an entry yourself, such as a web image in markdown, loads as it would in any note.
 
 Some sites block these requests or provide no preview information. You can always post the plain link.
 
 ## Settings
 
-- **Feed folder:** the folder that holds your entries (default `Feed`). Subfolders are ignored.
-- **Entries per page:** how many entries the feed loads at a time.
-- **Fetch link previews:** off until you enable it, here or in the prompt shown the first time you add a link. See [Link previews](#link-previews).
+- **Feed folder:** the folder that holds your entries (default `Feed`).
+- **Entries per page:** how many entries the feed loads at a time (5 to 100, default 20).
+- **Fetch link previews:** off until you enable it, here or in the prompt shown the first time you add a link.
+
+## Install
+
+Requires Obsidian 1.7.2 or later. Run `npm install` and `npm run build`, then copy `main.js`, `manifest.json` and `styles.css` to `<vault>/.obsidian/plugins/micro-journal/` and enable the plugin under **Settings → Community plugins**.
 
 ## Development
 
-- `npm install` to install dependencies.
 - `npm run dev` to build in watch mode.
 - `npm run dev:vault` to build into a vault. First copy `.env.example` to `.env` and set your vault's plugin folder.
-- `npm run build` for a production build.
-- `npm test` and `npm run lint` to check changes.
+- `npm test` and `npm run lint` to check changes. Tests need Node 22.18 or later.
 - `npm run seed` to add 200 dummy entries to the vault in `.env`, and `npm run seed -- --clean` to delete them.
+
+## License
+
+[0BSD](LICENSE). Started from the [Obsidian sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin).

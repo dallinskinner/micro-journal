@@ -1,4 +1,10 @@
-import { App, normalizePath, PluginSettingTab, Setting } from 'obsidian';
+import {
+	App,
+	normalizePath,
+	PluginSettingTab,
+	Setting,
+	SettingDefinitionItem,
+} from 'obsidian';
 import type MicroJournalPlugin from './main';
 
 export interface MicroJournalSettings {
@@ -50,6 +56,21 @@ export function parseSettings(data: unknown): MicroJournalSettings {
 	};
 }
 
+const TEXT = {
+	feedFolder: {
+		name: 'Feed folder',
+		desc: 'Folder that holds your entries. Subfolders are ignored.',
+	},
+	pageSize: {
+		name: 'Entries per page',
+		desc: `Number of entries to load at a time, from ${MIN_PAGE_SIZE} to ${MAX_PAGE_SIZE}.`,
+	},
+	fetchLinkPreviews: {
+		name: 'Fetch link previews',
+		desc: 'When you add a link, request the page and its preview image to fill in a title, description and image. The websites involved see requests from your device.',
+	},
+};
+
 export class MicroJournalSettingTab extends PluginSettingTab {
 	constructor(
 		app: App,
@@ -58,50 +79,83 @@ export class MicroJournalSettingTab extends PluginSettingTab {
 		super(app, plugin);
 	}
 
+	/** Obsidian 1.13 and later builds the tab, and settings search, from this. */
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				...TEXT.feedFolder,
+				control: {
+					type: 'folder',
+					key: 'feedFolder',
+					placeholder: DEFAULT_SETTINGS.feedFolder,
+				},
+			},
+			{
+				...TEXT.pageSize,
+				control: {
+					type: 'number',
+					key: 'pageSize',
+					min: MIN_PAGE_SIZE,
+					max: MAX_PAGE_SIZE,
+				},
+			},
+			{
+				...TEXT.fetchLinkPreviews,
+				control: { type: 'toggle', key: 'fetchLinkPreviews' },
+			},
+		];
+	}
+
+	getControlValue(key: string): unknown {
+		return this.plugin.settings[key as keyof MicroJournalSettings];
+	}
+
+	async setControlValue(key: string, value: unknown) {
+		await this.save(key as keyof MicroJournalSettings, value);
+	}
+
+	/** Builds the tab on Obsidian versions older than 1.13. */
 	display(): void {
 		const { containerEl } = this;
+		const { settings } = this.plugin;
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('Feed folder')
-			.setDesc('Folder that holds your entries. Subfolders are ignored.')
+			.setName(TEXT.feedFolder.name)
+			.setDesc(TEXT.feedFolder.desc)
 			.addText((text) =>
 				text
 					.setPlaceholder(DEFAULT_SETTINGS.feedFolder)
-					.setValue(this.plugin.settings.feedFolder)
-					.onChange(async (value) => {
-						this.plugin.settings.feedFolder = parseFolder(value);
-						await this.plugin.saveSettings();
-					}),
+					.setValue(settings.feedFolder)
+					.onChange((value) => this.save('feedFolder', value)),
 			);
 
 		new Setting(containerEl)
-			.setName('Entries per page')
-			.setDesc(
-				`Number of entries to load at a time, from ${MIN_PAGE_SIZE} to ${MAX_PAGE_SIZE}.`,
-			)
+			.setName(TEXT.pageSize.name)
+			.setDesc(TEXT.pageSize.desc)
 			.addText((text) => {
 				text.inputEl.type = 'number';
-				text.setValue(String(this.plugin.settings.pageSize)).onChange(
-					async (value) => {
-						this.plugin.settings.pageSize = parsePageSize(value);
-						await this.plugin.saveSettings();
-					},
-				);
+				text
+					.setValue(String(settings.pageSize))
+					.onChange((value) => this.save('pageSize', value));
 			});
 
 		new Setting(containerEl)
-			.setName('Fetch link previews')
-			.setDesc(
-				'When you add a link, request the page and its preview image to fill in a title, description and image. The websites involved see requests from your device.',
-			)
+			.setName(TEXT.fetchLinkPreviews.name)
+			.setDesc(TEXT.fetchLinkPreviews.desc)
 			.addToggle((toggle) =>
 				toggle
-					.setValue(this.plugin.settings.fetchLinkPreviews)
-					.onChange(async (value) => {
-						this.plugin.settings.fetchLinkPreviews = value;
-						await this.plugin.saveSettings();
-					}),
+					.setValue(settings.fetchLinkPreviews)
+					.onChange((value) => this.save('fetchLinkPreviews', value)),
 			);
+	}
+
+	/** Validates a new value before saving it. */
+	private async save(key: keyof MicroJournalSettings, value: unknown) {
+		Object.assign(
+			this.plugin.settings,
+			parseSettings({ ...this.plugin.settings, [key]: value }),
+		);
+		await this.plugin.saveSettings();
 	}
 }

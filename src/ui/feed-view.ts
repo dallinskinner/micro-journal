@@ -4,6 +4,12 @@ import { FeedList } from './feed-list';
 
 export const FEED_VIEW_TYPE = 'micro-journal-feed';
 
+export interface FeedViewOptions {
+	pageSize: () => number;
+	/** Opens the compose window. */
+	compose: () => void;
+}
+
 export class FeedView extends ItemView {
 	/** The cards, replaced when a different feed folder is chosen. */
 	private list?: FeedList;
@@ -12,7 +18,7 @@ export class FeedView extends ItemView {
 	constructor(
 		leaf: WorkspaceLeaf,
 		private store: EntryStore,
-		private getPageSize: () => number,
+		private options: FeedViewOptions,
 	) {
 		super(leaf);
 	}
@@ -31,6 +37,7 @@ export class FeedView extends ItemView {
 
 	async onOpen() {
 		this.isClosed = false;
+		this.addAction('square-pen', 'New entry', () => this.options.compose());
 		// A view restored at startup can open before the vault has finished loading.
 		this.app.workspace.onLayoutReady(() => {
 			if (this.isClosed) return;
@@ -53,7 +60,7 @@ export class FeedView extends ItemView {
 	private reset() {
 		this.clear();
 		this.list = this.addChild(
-			new FeedList(this.app, this.contentEl, this.store, this.getPageSize()),
+			new FeedList(this.app, this.contentEl, this.store, this.options),
 		);
 	}
 

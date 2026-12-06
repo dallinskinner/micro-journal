@@ -6,10 +6,14 @@ import {
 	MicroJournalSettingTab,
 	parseSettings,
 } from './settings';
+import { ComposeModal } from './ui/compose-modal';
+import { ComposeDraft, createDraft } from './ui/draft';
 import { FEED_VIEW_TYPE, FeedView } from './ui/feed-view';
 
 export default class MicroJournalPlugin extends Plugin {
 	settings!: MicroJournalSettings;
+	/** The unposted entry shown by the compose window. */
+	draft: ComposeDraft = createDraft();
 	private store!: EntryStore;
 
 	async onload() {
@@ -17,8 +21,13 @@ export default class MicroJournalPlugin extends Plugin {
 		const store = (this.store = this.addChild(
 			new EntryStore(this.app, () => this.settings.feedFolder),
 		));
-		this.registerView(FEED_VIEW_TYPE, (leaf) =>
-			new FeedView(leaf, store, () => this.settings.pageSize),
+		this.registerView(
+			FEED_VIEW_TYPE,
+			(leaf) =>
+				new FeedView(leaf, store, {
+					pageSize: () => this.settings.pageSize,
+					compose: () => new ComposeModal(this).open(),
+				}),
 		);
 		registerCommands(this);
 		this.addSettingTab(new MicroJournalSettingTab(this.app, this));

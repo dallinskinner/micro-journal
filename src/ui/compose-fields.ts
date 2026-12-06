@@ -59,13 +59,13 @@ export function addLinkFields(parent: HTMLElement, draft: LinkDraft): LinkFields
 		urlInput.inputMode = 'url';
 		urlInput.autocapitalize = 'off';
 		urlInput.spellcheck = false;
-		text.setPlaceholder('https://example.com').onChange((value) => {
+		text.setPlaceholder('https://example.com').setValue(draft.url).onChange((value) => {
 			draft.url = value;
 		});
 	});
 	new Setting(container).setName('Title').addText((text) => {
 		titleInput = text.inputEl;
-		text.setPlaceholder('Optional').onChange((value) => {
+		text.setPlaceholder('Optional').setValue(draft.title).onChange((value) => {
 			draft.title = value;
 		});
 	});

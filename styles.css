@@ -127,6 +127,24 @@
 	border-radius: var(--radius-m);
 }
 
+.micro-journal-empty {
+	text-align: center;
+	color: var(--text-muted);
+}
+
+/* Keeps the last card clear of the toolbar on phones and tablets. */
+.is-mobile .micro-journal-sentinel {
+	margin-bottom: calc(var(--size-4-16) + env(safe-area-inset-bottom));
+}
+
+.is-phone .micro-journal-card {
+	padding: var(--size-4-2) var(--size-4-3);
+}
+
+.micro-journal-link-row > div:first-child {
+	min-width: 0;
+}
+
 .micro-journal-feed {
 	max-width: var(--file-line-width);
 	margin: 0 auto;
