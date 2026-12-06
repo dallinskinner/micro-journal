@@ -10,6 +10,7 @@
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
 		"version": "node version-bump.mjs && git add manifest.json versions.json",
 		"lint": "eslint .",
+		"deploy": "npm run build && node --env-file=.env scripts/deploy.mjs",
 		"seed": "node --env-file=.env scripts/seed-feed.mjs",
 		"test": "tsc -p tests && node --test tests/*.test.ts"
 	},
