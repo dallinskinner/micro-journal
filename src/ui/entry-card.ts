@@ -4,6 +4,7 @@ import {
 	Keymap,
 	MarkdownRenderChild,
 	MarkdownRenderer,
+	Menu,
 	Notice,
 	setIcon,
 	TFile,
@@ -11,6 +12,7 @@ import {
 import { findUnusedImages } from '../entries/attachments';
 import { formatCreated } from '../entries/format';
 import { splitLeadingEmbeds } from '../photos/photo-body';
+import { addSignature, avatarSource } from '../signature/signature';
 import type { Entry } from '../types';
 import { ConfirmDeleteModal } from './confirm-delete-modal';
 import { addLinkBlock } from './link-block';
@@ -34,6 +36,15 @@ export class EntryCard extends MarkdownRenderChild {
 		const card = this.containerEl;
 		card.addClass('micro-journal-card');
 
+		const header = card.createDiv({ cls: 'micro-journal-card-header' });
+		const { signature } = this.entry;
+		addSignature(
+			header,
+			signature?.name,
+			avatarSource(this.app, signature?.avatar, this.entry.file.path),
+		);
+		this.addMenuButton(header);
+
 		if (this.entry.link) addLinkBlock(this.app, card, this.entry.link, this.entry.file.path);
 
 		const body = card.createDiv({
@@ -47,19 +58,13 @@ export class EntryCard extends MarkdownRenderChild {
 			}
 		}
 
-		const footer = card.createDiv({ cls: 'micro-journal-card-footer' });
-		footer.createEl('time', {
+		card.createEl('time', {
+			cls: 'micro-journal-card-date',
 			text: new Date(this.entry.created).toLocaleDateString(undefined, {
 				dateStyle: 'medium',
 			}),
 			attr: { datetime: formatCreated(new Date(this.entry.created)) },
 		});
-		const actions = footer.createDiv({ cls: 'micro-journal-card-actions' });
-		this.addAction(actions, 'file-text', 'Open note', (event) => {
-			const where = Keymap.isModEvent(event) || 'tab';
-			void this.app.workspace.getLeaf(where).openFile(this.entry.file);
-		});
-		this.addAction(actions, 'trash-2', 'Delete entry', () => void this.confirmDelete());
 
 		this.registerDomEvent(card, 'click', (event) => this.handleLink(event));
 		this.rendered = this.renderBody(body);
@@ -69,18 +74,33 @@ export class EntryCard extends MarkdownRenderChild {
 		this.isUnloaded = true;
 	}
 
-	private addAction(
-		parent: HTMLElement,
-		icon: string,
-		label: string,
-		onClick: (event: MouseEvent) => void,
-	) {
+	/** The button at the end of the header that opens the entry's menu. */
+	private addMenuButton(parent: HTMLElement) {
 		const button = parent.createEl('button', {
-			cls: 'clickable-icon',
-			attr: { 'aria-label': label },
+			cls: 'clickable-icon micro-journal-card-menu',
+			attr: { 'aria-label': 'More options' },
 		});
-		setIcon(button, icon);
-		this.registerDomEvent(button, 'click', onClick);
+		setIcon(button, 'more-vertical');
+		this.registerDomEvent(button, 'click', (event) => {
+			new Menu()
+				.addItem((item) =>
+					item
+						.setTitle('Open note')
+						.setIcon('file-text')
+						.onClick((click) => {
+							const where = Keymap.isModEvent(click) || 'tab';
+							void this.app.workspace.getLeaf(where).openFile(this.entry.file);
+						}),
+				)
+				.addItem((item) =>
+					item
+						.setTitle('Delete entry')
+						.setIcon('trash-2')
+						.setWarning(true)
+						.onClick(() => void this.confirmDelete()),
+				)
+				.showAtMouseEvent(event);
+		});
 	}
 
 	private async renderBody(body: HTMLElement) {

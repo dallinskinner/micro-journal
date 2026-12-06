@@ -7,6 +7,7 @@ import { imageExtension } from '../photos/image-types';
 import type { NoteContent, PostType } from '../types';
 import { addLinkFields, addTypeSwitch } from './compose-fields';
 import { ComposeDraft, createDraft } from './draft';
+import { currentSignature, addSignature } from '../signature/signature';
 import { listenForImagePaste } from './image-paste';
 import { LinkPreview } from './link-preview';
 import { PhotoPicker } from './photo-picker';
@@ -34,6 +35,13 @@ export class ComposeForm {
 		parent: HTMLElement,
 	) {
 		const draft = (this.draft = plugin.draft);
+		const signature = currentSignature(plugin.app, plugin.settings);
+		addSignature(
+			parent,
+			signature?.name || undefined,
+			signature?.avatar ? plugin.app.vault.getResourcePath(signature.avatar) : undefined,
+			{ small: true, prefix: 'Posting as' },
+		);
 		const switchEl = parent.createDiv();
 		const photos = (this.photos = new PhotoPicker(parent, draft.photos));
 		const link = addLinkFields(parent, draft.link);
@@ -118,11 +126,14 @@ export class ComposeForm {
 	/** The note to write, or a message saying what is missing. */
 	private buildContent(): NoteContent | string {
 		const { type, tags, body, photos, link } = this.draft;
+		const { settings } = this.plugin;
 		const content: NoteContent = {
 			type,
 			created: new Date(),
 			tags: normalizeTags(tags),
 			body,
+			// Read now, not when the form opened, since this is who is posting.
+			signature: settings.signatureName ? { name: settings.signatureName } : undefined,
 		};
 		if (type === 'text') {
 			return body.trim() ? content : 'Write something before posting.';
@@ -148,6 +159,7 @@ export class ComposeForm {
 		return {
 			photos: content.type === 'photo' ? [...this.draft.photos] : undefined,
 			preview: content.link && this.preview.imageFor(content.link.url),
+			avatar: currentSignature(this.plugin.app, this.plugin.settings)?.avatar ?? undefined,
 		};
 	}
 
@@ -160,6 +172,9 @@ export class ComposeForm {
 			return;
 		}
 		draft.saving = true;
+		if (currentSignature(this.plugin.app, this.plugin.settings)?.avatarMissing) {
+			new Notice('Your avatar image is missing, so this entry has no avatar.');
+		}
 		try {
 			const file = await createEntry(
 				this.plugin.app,

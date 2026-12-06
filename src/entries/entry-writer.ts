@@ -11,6 +11,8 @@ export interface Attachments {
 	photos?: File[];
 	/** Link entries: the downloaded preview image. */
 	preview?: PreviewImage;
+	/** The signature's avatar, which many entries share, so it is never removed. */
+	avatar?: TFile;
 }
 
 /** Creates the folder and any missing parents. */
@@ -43,7 +45,7 @@ async function addAttachments(
 	name: string,
 	notePath: string,
 	content: NoteContent,
-	{ photos = [], preview }: Attachments,
+	{ photos = [], preview, avatar }: Attachments,
 	saved: TFile[],
 ): Promise<NoteContent> {
 	const embeds: string[] = [];
@@ -63,6 +65,10 @@ async function addAttachments(
 	}
 	if (embeds.length > 0) {
 		content = { ...content, body: composePhotoBody(embeds, content.body) };
+	}
+	if (avatar) {
+		const target = app.metadataCache.fileToLinktext(avatar, notePath, false);
+		content = { ...content, signature: { ...content.signature, avatar: `[[${target}]]` } };
 	}
 	if (preview && content.link) {
 		const file = await saveAttachment(

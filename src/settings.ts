@@ -5,6 +5,7 @@ import {
 	Setting,
 	SettingDefinitionItem,
 } from 'obsidian';
+import { buildAvatarSetting } from './ui/avatar-setting';
 import type MicroJournalPlugin from './main';
 
 export interface MicroJournalSettings {
@@ -16,6 +17,10 @@ export interface MicroJournalSettings {
 	fetchLinkPreviews: boolean;
 	/** Whether the user has answered the prompt to enable link previews. */
 	linkPreviewsAnswered: boolean;
+	/** The name new entries are posted with. */
+	signatureName: string;
+	/** Vault path of the avatar new entries are posted with, or empty. */
+	signatureAvatar: string;
 }
 
 export const DEFAULT_SETTINGS: MicroJournalSettings = {
@@ -23,6 +28,8 @@ export const DEFAULT_SETTINGS: MicroJournalSettings = {
 	pageSize: 20,
 	fetchLinkPreviews: false,
 	linkPreviewsAnswered: false,
+	signatureName: '',
+	signatureAvatar: '',
 };
 
 const MIN_PAGE_SIZE = 5;
@@ -35,6 +42,14 @@ function parseFolder(value: unknown): string {
 	const folder = normalizePath(value.trim());
 	// The vault root is not allowed: every note in it would become an entry.
 	return folder === '' || folder === '/' ? DEFAULT_SETTINGS.feedFolder : folder;
+}
+
+const MAX_NAME_LENGTH = 60;
+
+function parseName(value: unknown): string {
+	return typeof value === 'string'
+		? value.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LENGTH)
+		: '';
 }
 
 function parsePageSize(value: unknown): number {
@@ -53,6 +68,8 @@ export function parseSettings(data: unknown): MicroJournalSettings {
 		pageSize: parsePageSize(saved.pageSize),
 		fetchLinkPreviews: saved.fetchLinkPreviews === true,
 		linkPreviewsAnswered: saved.linkPreviewsAnswered === true,
+		signatureName: parseName(saved.signatureName),
+		signatureAvatar: typeof saved.signatureAvatar === 'string' ? normalizePath(saved.signatureAvatar.trim()) : '',
 	};
 }
 
@@ -64,6 +81,10 @@ const TEXT = {
 	pageSize: {
 		name: 'Entries per page',
 		desc: `Number of entries to load at a time, from ${MIN_PAGE_SIZE} to ${MAX_PAGE_SIZE}.`,
+	},
+	signatureName: {
+		name: 'Signature name',
+		desc: 'Shown with each new entry. Entries keep the name they were posted with, so changing it only affects entries you post afterwards.',
 	},
 	fetchLinkPreviews: {
 		name: 'Fetch link previews',
@@ -98,6 +119,14 @@ export class MicroJournalSettingTab extends PluginSettingTab {
 					min: MIN_PAGE_SIZE,
 					max: MAX_PAGE_SIZE,
 				},
+			},
+			{
+				...TEXT.signatureName,
+				control: { type: 'text', key: 'signatureName', placeholder: 'Your name' },
+			},
+			{
+				name: 'Avatar',
+				render: (setting) => buildAvatarSetting(setting, this.plugin),
 			},
 			{
 				...TEXT.fetchLinkPreviews,
@@ -139,6 +168,18 @@ export class MicroJournalSettingTab extends PluginSettingTab {
 					.setValue(String(settings.pageSize))
 					.onChange((value) => this.save('pageSize', value));
 			});
+
+		new Setting(containerEl)
+			.setName(TEXT.signatureName.name)
+			.setDesc(TEXT.signatureName.desc)
+			.addText((text) =>
+				text
+					.setPlaceholder('Your name')
+					.setValue(settings.signatureName)
+					.onChange((value) => this.save('signatureName', value)),
+			);
+
+		buildAvatarSetting(new Setting(containerEl), this.plugin);
 
 		new Setting(containerEl)
 			.setName(TEXT.fetchLinkPreviews.name)

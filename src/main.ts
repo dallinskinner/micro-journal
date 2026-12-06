@@ -8,6 +8,7 @@ import {
 } from './settings';
 import { COMPOSE_VIEW_TYPE, ComposeView } from './ui/compose-view';
 import { openCompose } from './ui/open-compose';
+import { followAvatarRenames } from './signature/signature';
 import { ComposeDraft, createDraft } from './ui/draft';
 import { FEED_VIEW_TYPE, FeedView } from './ui/feed-view';
 
@@ -35,6 +36,7 @@ export default class MicroJournalPlugin extends Plugin {
 		this.app.workspace.onLayoutReady(() =>
 			this.app.workspace.detachLeavesOfType(COMPOSE_VIEW_TYPE),
 		);
+		followAvatarRenames(this);
 		registerCommands(this);
 		this.addSettingTab(new MicroJournalSettingTab(this.app, this));
 	}

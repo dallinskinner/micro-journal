@@ -88,6 +88,19 @@ void test('builds a text note', () => {
 	);
 });
 
+void test('writes the signature after the tags', () => {
+	assert.equal(
+		buildNote({
+			type: 'text',
+			created: date,
+			tags: [],
+			body: 'Hi',
+			signature: { name: 'Past "me"', avatar: '[[avatar-1.jpg]]' },
+		}),
+		'---\ntype: text\ncreated: 2026-12-05T04:08:09\ntags: []\nsignature: "Past \\"me\\""\navatar: "[[avatar-1.jpg]]"\n---\nHi\n',
+	);
+});
+
 void test('builds a link note and quotes unsafe values', () => {
 	assert.equal(
 		buildNote({

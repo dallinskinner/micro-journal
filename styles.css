@@ -201,17 +201,26 @@
 	margin-bottom: 0;
 }
 
-.micro-journal-card-footer {
+/* Text sits closer to the header than an image does, so it gets a little more room. */
+.micro-journal-card-header + .micro-journal-card-body > :first-child:not(.micro-journal-photos) {
+	margin-top: var(--size-4-2);
+}
+
+.micro-journal-card-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	color: var(--micro-journal-meta-text);
-	font-size: var(--font-ui-small);
+	gap: var(--size-4-3);
 }
 
-.micro-journal-card-actions {
-	display: flex;
-	gap: var(--size-4-1);
+.micro-journal-card-menu {
+	margin-left: auto;
+	flex-shrink: 0;
+}
+
+.micro-journal-card-date {
+	color: var(--micro-journal-meta-text);
+	font-size: var(--font-ui-small);
 }
 
 .micro-journal-card-body img {
@@ -222,4 +231,60 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--size-4-2);
+}
+
+.micro-journal-signature {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-3);
+	min-width: 0;
+}
+
+.micro-journal-signature-avatar {
+	flex-shrink: 0;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.micro-journal-signature-avatar.is-placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: var(--background-modifier-hover);
+	color: var(--text-muted);
+}
+
+.micro-journal-signature-avatar.is-placeholder svg {
+	width: 55%;
+	height: 55%;
+}
+
+.micro-journal-signature-name {
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-semibold);
+}
+
+.micro-journal-signature.is-small {
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-3);
+	color: var(--text-muted);
+}
+
+.micro-journal-signature.is-small .micro-journal-signature-avatar {
+	width: 24px;
+	height: 24px;
+}
+
+.micro-journal-signature.is-small .micro-journal-signature-name {
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-normal);
+}
+
+.micro-journal-avatar-preview {
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	object-fit: cover;
 }

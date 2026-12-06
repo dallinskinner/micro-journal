@@ -3,6 +3,13 @@ import type { TFile } from 'obsidian';
 export type PostType = 'text' | 'photo' | 'link';
 
 /** The linked page of a link entry. */
+/** The name and avatar an entry was posted with. */
+export interface Signature {
+	name?: string;
+	/** A `[[link]]` to an image in the vault. */
+	avatar?: string;
+}
+
 export interface EntryLink {
 	url: string;
 	title?: string;
@@ -19,6 +26,8 @@ export interface Entry extends EntrySortKey {
 	tags: string[];
 	/** Link entries with a valid URL only. */
 	link?: EntryLink;
+	/** Entries posted with a signature only. */
+	signature?: Signature;
 }
 
 /** Everything needed to write a new entry note. */
@@ -29,6 +38,7 @@ export interface NoteContent {
 	body: string;
 	/** Link entries only. */
 	link?: EntryLink;
+	signature?: Signature;
 }
 
 /** The values entries are ordered by. */

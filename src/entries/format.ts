@@ -133,6 +133,8 @@ export function buildNote(content: NoteContent): string {
 	} else {
 		lines.push('tags:', ...tags.map((tag) => `  - ${quote(tag)}`));
 	}
+	if (content.signature?.name) lines.push(`signature: ${quote(content.signature.name)}`);
+	if (content.signature?.avatar) lines.push(`avatar: ${quote(content.signature.avatar)}`);
 	if (content.link) {
 		const { url, title, description, site, image } = content.link;
 		for (const [key, value] of Object.entries({ url, title, description, site, image })) {

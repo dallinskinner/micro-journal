@@ -16,6 +16,14 @@ Add tags if you like, and select **Post** (or press Ctrl+Enter, Cmd+Enter on App
 
 If you close the form before posting, your draft is kept until you post it, select **Discard**, or quit Obsidian.
 
+## Signature
+
+In the settings you can set a **Signature name** and an **Avatar**. Each new entry is stamped with the name and avatar you have at that moment, and shows them at the top of its card, like a username and picture on a blog. Entries keep the signature they were posted with, so changing it later only affects entries you post afterwards, and your feed shows who you were at the time. Entries without a name or avatar, such as those posted before you set a signature, are shown as **Anonymous** with a generic avatar. Nothing is written into those notes.
+
+The avatar is cropped to a square and shrunk, and the copy is saved in your vault's attachment location under a name made from its contents. Choosing the same image again reuses the file. Avatars are never offered for deletion when you delete an entry, since other entries share them.
+
+The name and avatar are stored in each note's `signature` and `avatar` properties, so you can also edit them by hand.
+
 ## Feed
 
 Open it with the **Open feed** ribbon icon or the **Micro Journal: Open feed** command. Entries load a page at a time as you scroll, and the feed updates itself when notes in the feed folder change.
@@ -37,6 +45,8 @@ title: "An article"
 description: "A short summary"
 site: "Example"
 image: "[[2026-12-05-145812-preview.jpg]]"
+signature: "Your name"
+avatar: "[[avatar-3f9a1c0d2e.jpg]]"
 ---
 Your comment.
 ```
@@ -55,6 +65,7 @@ Some sites block these requests or provide no preview information. You can alway
 
 - **Feed folder:** the folder that holds your entries (default `Feed`).
 - **Entries per page:** how many entries the feed loads at a time (5 to 100, default 20).
+- **Signature name** and **Avatar:** see [Signature](#signature).
 - **Fetch link previews:** off until you enable it, here or in the prompt shown the first time you add a link.
 
 ## Install
