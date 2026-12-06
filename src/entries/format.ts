@@ -87,7 +87,7 @@ export function availableName(
 
 /** Notes without a recognised type are shown as text. */
 export function parsePostType(value: unknown): PostType {
-	return value === 'photo' || value === 'link' ? value : 'text';
+	return value === 'photo' || value === 'link' || value === 'conversation' ? value : 'text';
 }
 
 /**
@@ -135,6 +135,7 @@ export function buildNote(content: NoteContent): string {
 	}
 	if (content.signature?.name) lines.push(`signature: ${quote(content.signature.name)}`);
 	if (content.signature?.avatar) lines.push(`avatar: ${quote(content.signature.avatar)}`);
+	if (content.model) lines.push(`model: ${quote(content.model)}`);
 	if (content.link) {
 		const { url, title, description, site, image } = content.link;
 		for (const [key, value] of Object.entries({ url, title, description, site, image })) {

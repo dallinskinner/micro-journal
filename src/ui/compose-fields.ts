@@ -5,6 +5,7 @@ const TYPE_LABELS: Record<PostType, string> = {
 	text: 'Text',
 	photo: 'Photo',
 	link: 'Link',
+	conversation: 'Chat',
 };
 
 /** A row of buttons for choosing the post type. Returns a function that chooses one. */

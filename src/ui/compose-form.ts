@@ -1,11 +1,13 @@
 import { Notice, Scope, Setting } from 'obsidian';
 import { Attachments, createEntry } from '../entries/entry-writer';
+import { buildConversationBody, hasMessages } from '../conversation/format';
 import { normalizeTags } from '../entries/format';
 import { parseHttpUrl } from '../links/url';
 import type MicroJournalPlugin from '../main';
 import { imageExtension } from '../photos/image-types';
 import type { NoteContent, PostType } from '../types';
 import { addLinkFields, addTypeSwitch } from './compose-fields';
+import { addConversationFields } from './conversation-fields';
 import { ComposeDraft, createDraft } from './draft';
 import { currentSignature, addSignature } from '../signature/signature';
 import { listenForImagePaste } from './image-paste';
@@ -46,6 +48,7 @@ export class ComposeForm {
 		const photos = (this.photos = new PhotoPicker(parent, draft.photos));
 		const link = addLinkFields(parent, draft.link);
 		this.preview = new LinkPreview(plugin, link, draft.preview);
+		const chat = addConversationFields(parent, draft.conversation, plugin.settings.conversationModel);
 		const textarea = parent.createEl('textarea', {
 			cls: 'micro-journal-compose-body',
 			attr: { rows: '8' },
@@ -59,17 +62,22 @@ export class ComposeForm {
 			text: 'Write something…',
 			photo: 'Add a caption (optional)…',
 			link: 'Add a comment (optional)…',
+			conversation: '',
 		};
 		const focus: Record<PostType, () => void> = {
 			text: () => textarea.focus(),
 			photo: () => photos.focus(),
 			link: () => link.urlInput.focus(),
+			conversation: () => chat.focus(),
 		};
 		// What was entered is kept when switching between types.
 		const selectType = addTypeSwitch(switchEl, draft.type, (type) => {
 			draft.type = type;
 			photos.containerEl.toggle(type === 'photo');
 			link.container.toggle(type === 'link');
+			chat.container.toggle(type === 'conversation');
+			// A conversation is made of its messages, so it has no separate text box.
+			textarea.toggle(type !== 'conversation');
 			textarea.placeholder = prompts[type];
 			focus[type]();
 		});
@@ -125,7 +133,7 @@ export class ComposeForm {
 
 	/** The note to write, or a message saying what is missing. */
 	private buildContent(): NoteContent | string {
-		const { type, tags, body, photos, link } = this.draft;
+		const { type, tags, body, photos, link, conversation } = this.draft;
 		const { settings } = this.plugin;
 		const content: NoteContent = {
 			type,
@@ -137,6 +145,15 @@ export class ComposeForm {
 		};
 		if (type === 'text') {
 			return body.trim() ? content : 'Write something before posting.';
+		}
+		if (type === 'conversation') {
+			if (!hasMessages(conversation.messages)) return 'Add a message before posting.';
+			const model = conversation.model.replace(/\s+/g, ' ').trim();
+			return {
+				...content,
+				model: model || undefined,
+				body: buildConversationBody(conversation.title, model, conversation.messages),
+			};
 		}
 		if (type === 'photo') {
 			return photos.length > 0 ? content : 'Add a photo before posting.';
@@ -182,6 +199,11 @@ export class ComposeForm {
 				content,
 				this.attachments(content),
 			);
+			if (content.type === 'conversation' && content.model) {
+				// Offered as the model next time.
+				this.plugin.settings.conversationModel = content.model;
+				void this.plugin.saveSettings();
+			}
 			if (this.plugin.draft === draft) this.plugin.draft = createDraft();
 			new Notice(`Posted to ${file.path}`);
 			this.host.close();

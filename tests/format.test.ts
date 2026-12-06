@@ -71,6 +71,7 @@ void test('adds a suffix when a name is taken', () => {
 void test('treats unknown types as text', () => {
 	assert.equal(parsePostType('photo'), 'photo');
 	assert.equal(parsePostType('link'), 'link');
+	assert.equal(parsePostType('conversation'), 'conversation');
 	assert.equal(parsePostType('video'), 'text');
 	assert.equal(parsePostType(undefined), 'text');
 });
@@ -145,4 +146,18 @@ void test('tells which changes can affect the feed', () => {
 	assert.equal(affectsFeed('A', true, 'A/Feed'), true);
 	assert.equal(affectsFeed('A/Fe', true, 'A/Feed'), false);
 	assert.equal(affectsFeed('A/Feed/sub', true, 'A/Feed'), false);
+});
+
+void test('writes the model of a conversation after the signature', () => {
+	assert.equal(
+		buildNote({
+			type: 'conversation',
+			created: date,
+			tags: [],
+			body: '> [!me]\n> Hi',
+			signature: { name: 'Me' },
+			model: 'Claude',
+		}),
+		'---\ntype: conversation\ncreated: 2026-12-05T04:08:09\ntags: []\nsignature: "Me"\nmodel: "Claude"\n---\n> [!me]\n> Hi\n',
+	);
 });

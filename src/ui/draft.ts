@@ -1,6 +1,13 @@
 import type { PreviewImage } from '../links/fetch-preview';
+import type { Message } from '../conversation/format';
 import type { PostType } from '../types';
 import type { LinkDraft } from './compose-fields';
+
+export interface ConversationDraft {
+	title: string;
+	model: string;
+	messages: Message[];
+}
 
 export interface LinkPreviewState {
 	/** The URL the preview belongs to. */
@@ -23,6 +30,7 @@ export interface ComposeDraft {
 	body: string;
 	tags: string;
 	link: LinkDraft;
+	conversation: ConversationDraft;
 	photos: File[];
 	preview: LinkPreviewState;
 	/** True while posting, and from then on if it worked. */
@@ -35,6 +43,7 @@ export function createDraft(): ComposeDraft {
 		body: '',
 		tags: '',
 		link: { url: '', title: '', description: '', site: '' },
+		conversation: { title: '', model: '', messages: [{ role: 'me', text: '' }] },
 		photos: [],
 		preview: { autoTitle: '', complete: false, found: false },
 		saving: false,

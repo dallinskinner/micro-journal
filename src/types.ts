@@ -1,6 +1,6 @@
 import type { TFile } from 'obsidian';
 
-export type PostType = 'text' | 'photo' | 'link';
+export type PostType = 'text' | 'photo' | 'link' | 'conversation';
 
 /** The linked page of a link entry. */
 /** The name and avatar an entry was posted with. */
@@ -39,6 +39,8 @@ export interface NoteContent {
 	/** Link entries only. */
 	link?: EntryLink;
 	signature?: Signature;
+	/** Conversation entries: the name of the model the other messages are from. */
+	model?: string;
 }
 
 /** The values entries are ordered by. */

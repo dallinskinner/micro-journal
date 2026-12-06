@@ -312,3 +312,76 @@
 	border-radius: 50%;
 	object-fit: cover;
 }
+
+/* The compose form's list of messages. */
+.micro-journal-message {
+	margin: var(--size-4-2) 0;
+}
+
+.micro-journal-message-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--size-4-1);
+}
+
+.micro-journal-message-text {
+	width: 100%;
+	min-height: 5em;
+	resize: vertical;
+}
+
+/*
+ * Conversations in the feed: each message is a callout, yours on the right and
+ * the model's on the left, like a chat. Outside the feed they keep Obsidian's own look.
+ */
+.micro-journal-card-body .callout[data-callout='me'],
+.micro-journal-card-body .callout[data-callout='llm'] {
+	max-width: 88%;
+	margin: var(--size-4-2) 0;
+	padding: var(--size-4-3) var(--size-4-4);
+	border: none;
+	border-radius: var(--radius-l);
+}
+
+.micro-journal-card-body .callout[data-callout='me'] {
+	margin-left: auto;
+	background-color: var(--background-modifier-hover);
+	background-color: color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+}
+
+.micro-journal-card-body .callout[data-callout='llm'] {
+	margin-right: auto;
+	background-color: var(--background-modifier-hover);
+}
+
+/* Your messages need no label, and the model's is its name. */
+.micro-journal-card-body .callout[data-callout='me'] > .callout-title {
+	display: none;
+}
+
+.micro-journal-card-body .callout[data-callout='llm'] > .callout-title {
+	padding: 0 0 var(--size-4-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.micro-journal-card-body .callout[data-callout='llm'] > .callout-title > .callout-icon {
+	display: none;
+}
+
+.micro-journal-card-body .callout[data-callout='me'] > .callout-content,
+.micro-journal-card-body .callout[data-callout='llm'] > .callout-content {
+	padding: 0;
+	overflow-x: auto;
+}
+
+.micro-journal-card-body .callout[data-callout='me'] > .callout-content > :first-child,
+.micro-journal-card-body .callout[data-callout='llm'] > .callout-content > :first-child {
+	margin-top: 0;
+}
+
+.micro-journal-card-body .callout[data-callout='me'] > .callout-content > :last-child,
+.micro-journal-card-body .callout[data-callout='llm'] > .callout-content > :last-child {
+	margin-bottom: 0;
+}

@@ -23,6 +23,8 @@ export interface MicroJournalSettings {
 	signatureName: string;
 	/** Vault path of the avatar new entries are posted with, or empty. */
 	signatureAvatar: string;
+	/** The model named in the last conversation, offered for the next one. */
+	conversationModel: string;
 }
 
 export const DEFAULT_SETTINGS: MicroJournalSettings = {
@@ -33,6 +35,7 @@ export const DEFAULT_SETTINGS: MicroJournalSettings = {
 	linkPreviewsAnswered: false,
 	signatureName: '',
 	signatureAvatar: '',
+	conversationModel: '',
 };
 
 const MIN_PAGE_SIZE = 5;
@@ -82,6 +85,7 @@ export function parseSettings(data: unknown): MicroJournalSettings {
 		fetchLinkPreviews: saved.fetchLinkPreviews === true,
 		linkPreviewsAnswered: saved.linkPreviewsAnswered === true,
 		signatureName: parseName(saved.signatureName),
+		conversationModel: parseName(saved.conversationModel),
 		signatureAvatar: typeof saved.signatureAvatar === 'string' ? normalizePath(saved.signatureAvatar.trim()) : '',
 	};
 }

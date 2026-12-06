@@ -11,6 +11,7 @@ Open the compose form with the **New entry** ribbon icon, the **Micro Journal: N
 - **Text:** write your text.
 - **Photo:** select **Add photos** or paste images, and write a caption if you like. Pasting an image while writing another type of post switches to **Photo**.
 - **Link:** enter a web address and, if you like, a title and a comment.
+- **Chat:** save a conversation with an AI model. Give it an optional title and the model's name, then add the messages one at a time, choosing for each whether it is yours or the model's. Paste the model's replies as they are, since formatting such as links, bold text, lists and code survives.
 
 Add tags if you like, and select **Post** (or press Ctrl+Enter, Cmd+Enter on Apple devices).
 
@@ -51,7 +52,9 @@ avatar: "[[avatar-3f9a1c0d2e.jpg]]"
 Your comment.
 ```
 
-`type` is `text`, `photo` or `link`. Photo entries have their image embeds at the top, followed by the caption. Notes you add by hand without these properties show as text.
+`type` is `text`, `photo`, `link` or `conversation`. Photo entries have their image embeds at the top, followed by the caption. Notes you add by hand without these properties show as text.
+
+A conversation has a `model` property and its body is a series of callouts, one per message, such as `> [!me]` for yours and `> [!llm] Claude` for the model's, with every line of the message quoted. They are written for you when you post. Callouts are an Obsidian feature on top of ordinary quotes, so in other apps they appear as plain quotes. In the feed they are drawn as chat bubbles, yours on the right and the model's on the left, and in your notes they look the way your theme draws callouts. You can also write them by hand in any note, and the feed will style them the same way.
 
 ## Link previews
 
