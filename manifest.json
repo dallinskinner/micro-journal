@@ -1,7 +1,7 @@
 {
 	"id": "micro-journal",
 	"name": "Micro Journal",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"minAppVersion": "1.7.2",
 	"description": "A feed of short text, photo and link entries stored as notes in your vault.",
 	"author": "Dallin Skinner",
