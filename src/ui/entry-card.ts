@@ -9,6 +9,7 @@ import {
 	TFile,
 } from 'obsidian';
 import { findUnusedImages } from '../entries/attachments';
+import { formatCreated } from '../entries/format';
 import { splitLeadingEmbeds } from '../photos/photo-body';
 import type { Entry } from '../types';
 import { ConfirmDeleteModal } from './confirm-delete-modal';
@@ -33,20 +34,6 @@ export class EntryCard extends MarkdownRenderChild {
 		const card = this.containerEl;
 		card.addClass('micro-journal-card');
 
-		const header = card.createDiv({ cls: 'micro-journal-card-header' });
-		header.createEl('time', {
-			text: new Date(this.entry.created).toLocaleString(undefined, {
-				dateStyle: 'medium',
-				timeStyle: 'short',
-			}),
-		});
-		const actions = header.createDiv({ cls: 'micro-journal-card-actions' });
-		this.addAction(actions, 'file-text', 'Open note', (event) => {
-			const where = Keymap.isModEvent(event) || 'tab';
-			void this.app.workspace.getLeaf(where).openFile(this.entry.file);
-		});
-		this.addAction(actions, 'trash-2', 'Delete entry', () => void this.confirmDelete());
-
 		if (this.entry.link) addLinkBlock(this.app, card, this.entry.link, this.entry.file.path);
 
 		const body = card.createDiv({
@@ -54,11 +41,25 @@ export class EntryCard extends MarkdownRenderChild {
 		});
 
 		if (this.entry.tags.length > 0) {
-			const footer = card.createDiv({ cls: 'micro-journal-card-tags' });
+			const tags = card.createDiv({ cls: 'micro-journal-card-tags' });
 			for (const tag of this.entry.tags) {
-				footer.createEl('a', { cls: 'tag', text: `#${tag}`, href: `#${tag}` });
+				tags.createEl('a', { cls: 'tag', text: `#${tag}`, href: `#${tag}` });
 			}
 		}
+
+		const footer = card.createDiv({ cls: 'micro-journal-card-footer' });
+		footer.createEl('time', {
+			text: new Date(this.entry.created).toLocaleDateString(undefined, {
+				dateStyle: 'medium',
+			}),
+			attr: { datetime: formatCreated(new Date(this.entry.created)) },
+		});
+		const actions = footer.createDiv({ cls: 'micro-journal-card-actions' });
+		this.addAction(actions, 'file-text', 'Open note', (event) => {
+			const where = Keymap.isModEvent(event) || 'tab';
+			void this.app.workspace.getLeaf(where).openFile(this.entry.file);
+		});
+		this.addAction(actions, 'trash-2', 'Delete entry', () => void this.confirmDelete());
 
 		this.registerDomEvent(card, 'click', (event) => this.handleLink(event));
 		this.rendered = this.renderBody(body);

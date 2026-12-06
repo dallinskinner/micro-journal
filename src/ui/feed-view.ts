@@ -37,6 +37,7 @@ export class FeedView extends ItemView {
 
 	async onOpen() {
 		this.isClosed = false;
+		this.contentEl.addClass('micro-journal-feed-view');
 		this.addAction('square-pen', 'New entry', () => this.options.compose());
 		// A view restored at startup can open before the vault has finished loading.
 		this.app.workspace.onLayoutReady(() => {

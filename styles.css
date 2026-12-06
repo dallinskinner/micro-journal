@@ -13,7 +13,7 @@
 
 .micro-journal-card a.micro-journal-link {
 	display: block;
-	margin: var(--size-4-2) 0 var(--size-4-3);
+	margin: 0;
 	/* Replaced by our own icon, which sits inside the padding. */
 	padding: 0;
 	background-image: none;
@@ -137,12 +137,25 @@
 	margin-bottom: calc(var(--size-4-16) + env(safe-area-inset-bottom));
 }
 
-.is-phone .micro-journal-card {
-	padding: var(--size-4-2) var(--size-4-3);
+/* The feed's colors. A theme or snippet can change these variables. */
+.micro-journal-feed-view {
+	--micro-journal-feed-bg: #f2f2f2;
+	--micro-journal-card-bg: #fff;
+	--micro-journal-card-border: var(--background-modifier-border);
+	--micro-journal-meta-text: var(--text-muted);
 }
 
-.micro-journal-link-row > div:first-child {
-	min-width: 0;
+/* Obsidian gives views in the main area a background of their own, so this needs the same weight. */
+.view-content.micro-journal-feed-view,
+.workspace-split.mod-root .view-content.micro-journal-feed-view {
+	background-color: var(--micro-journal-feed-bg);
+}
+
+.theme-dark .micro-journal-feed-view {
+	--micro-journal-feed-bg: #0d0d0d;
+	--micro-journal-card-bg: #1a1a1a;
+	--micro-journal-card-border: #262626;
+	--micro-journal-meta-text: #999;
 }
 
 .micro-journal-feed {
@@ -158,20 +171,41 @@
 	height: 1px;
 }
 
+.is-phone .micro-journal-card {
+	padding: var(--size-4-2) var(--size-4-3);
+}
+
+.micro-journal-link-row > div:first-child {
+	min-width: 0;
+}
+
 .micro-journal-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
 	margin-bottom: var(--size-4-4);
 	padding: var(--size-4-3) var(--size-4-4);
-	border: var(--border-width) solid var(--background-modifier-border);
+	border: var(--border-width) solid var(--micro-journal-card-border);
 	border-radius: var(--radius-l);
+	background-color: var(--micro-journal-card-bg);
 	overflow-wrap: anywhere;
 	user-select: text;
 }
 
-.micro-journal-card-header {
+/* The gap between the card's parts is set on the card. */
+.micro-journal-card-body > :first-child {
+	margin-top: 0;
+}
+
+.micro-journal-card-body > :last-child {
+	margin-bottom: 0;
+}
+
+.micro-journal-card-footer {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	color: var(--text-muted);
+	color: var(--micro-journal-meta-text);
 	font-size: var(--font-ui-small);
 }
 
