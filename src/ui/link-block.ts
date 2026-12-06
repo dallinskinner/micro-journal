@@ -1,4 +1,4 @@
-import { App, setIcon } from 'obsidian';
+import type { App } from 'obsidian';
 import { parseWikiLink } from '../links/url';
 import type { EntryLink } from '../types';
 
@@ -26,7 +26,7 @@ export function addLinkBlock(
 	}
 
 	const row = anchor.createDiv({ cls: 'micro-journal-link-row' });
-	const text = row.createDiv();
+	const text = row.createDiv({ cls: 'micro-journal-link-text' });
 	text.createDiv({ cls: 'micro-journal-link-title', text: link.title ?? link.url });
 	if (link.description) {
 		text.createDiv({ cls: 'micro-journal-link-description', text: link.description });
@@ -37,5 +37,4 @@ export function addLinkBlock(
 		cls: 'micro-journal-link-host',
 		text: link.site ? `${link.site} · ${host}` : host,
 	});
-	setIcon(row.createDiv({ cls: 'micro-journal-link-icon' }), 'external-link');
 }
