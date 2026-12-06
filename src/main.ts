@@ -28,6 +28,7 @@ export default class MicroJournalPlugin extends Plugin {
 			(leaf) =>
 				new FeedView(leaf, store, {
 					pageSize: () => this.settings.pageSize,
+					previewLines: () => this.settings.previewLines,
 					compose: () => void openCompose(this),
 				}),
 		);

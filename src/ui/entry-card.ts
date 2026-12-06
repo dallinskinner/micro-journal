@@ -18,6 +18,15 @@ import { ConfirmDeleteModal } from './confirm-delete-modal';
 import { addLinkBlock } from './link-block';
 import { searchForTag } from './open-search';
 
+export interface EntryCardOptions {
+	/** Lines of a long text shown before the rest is folded away. 0 means never. */
+	previewLines: number;
+	/** Whether the card starts opened up in full. */
+	expanded: boolean;
+	/** Called when the reader opens or folds the text. */
+	onToggle: (expanded: boolean) => void;
+}
+
 /** One entry in the feed. */
 export class EntryCard extends MarkdownRenderChild {
 	/** Settles when the card's markdown has been rendered, or has failed to. */
@@ -28,6 +37,7 @@ export class EntryCard extends MarkdownRenderChild {
 		containerEl: HTMLElement,
 		private app: App,
 		private entry: Entry,
+		private options: EntryCardOptions,
 	) {
 		super(containerEl);
 	}
@@ -109,7 +119,7 @@ export class EntryCard extends MarkdownRenderChild {
 			if (this.isUnloaded) return;
 			const markdown = content.slice(getFrontMatterInfo(content).contentStart);
 			if (this.entry.type !== 'photo') {
-				await this.render(markdown, body);
+				await this.render(markdown, this.foldable(body));
 				return;
 			}
 			const { embeds, rest } = splitLeadingEmbeds(markdown);
@@ -119,11 +129,55 @@ export class EntryCard extends MarkdownRenderChild {
 				// A paragraph each, so every image is its own grid cell.
 				await this.render(embeds.join('\n\n'), grid);
 			}
-			await this.render(rest, body.createDiv());
+			await this.render(rest, this.foldable(body.createDiv()));
 		} catch (error) {
 			console.error('Micro Journal: could not display an entry', error);
 			body.setText('Could not display this entry.');
 		}
+	}
+
+	/**
+	 * Makes `target` fold away the end of a long text, with a button to show it.
+	 * Returns the element to render the text into. Length is measured on screen,
+	 * so lists and embedded images count as well as plain text.
+	 */
+	private foldable(target: HTMLElement): HTMLElement {
+		const content = target.createDiv({ cls: 'micro-journal-clamp-content' });
+		const lines = this.options.previewLines;
+		if (lines <= 0) return content;
+
+		target.addClass('micro-journal-clamp', 'is-collapsed');
+		target.setCssProps({ '--micro-journal-preview-lines': String(lines) });
+		const button = createEl('button', {
+			cls: 'micro-journal-expand',
+			attr: { type: 'button' },
+		});
+		button.hide();
+		target.after(button);
+
+		let expanded = this.options.expanded;
+		const update = () => {
+			const style = target.win.getComputedStyle(content);
+			const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
+			// A text only a line or so over the limit isn't worth folding.
+			const isLong = content.offsetHeight > lineHeight * (lines + 1);
+			target.toggleClass('is-collapsed', isLong && !expanded);
+			button.toggle(isLong);
+			button.setText(expanded ? 'Show less' : 'Show more');
+			button.setAttribute('aria-expanded', String(expanded));
+		};
+		this.registerDomEvent(button, 'click', () => {
+			expanded = !expanded;
+			this.options.onToggle(expanded);
+			update();
+			// Folding a tall card can leave its top above the screen.
+			if (!expanded) this.containerEl.scrollIntoView({ block: 'nearest' });
+		});
+		// Runs when the text is laid out, and again when images load or the width changes.
+		const observer = new (target.win as typeof window).ResizeObserver(update);
+		observer.observe(content);
+		this.register(() => observer.disconnect());
+		return content;
 	}
 
 	private render(markdown: string, el: HTMLElement): Promise<void> {

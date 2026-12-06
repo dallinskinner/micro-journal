@@ -13,6 +13,8 @@ export interface MicroJournalSettings {
 	feedFolder: string;
 	/** Number of entries the feed loads at a time. */
 	pageSize: number;
+	/** Lines of a long entry shown before the rest is folded away. 0 shows entries in full. */
+	previewLines: number;
 	/** Whether the user has allowed network requests for link previews. */
 	fetchLinkPreviews: boolean;
 	/** Whether the user has answered the prompt to enable link previews. */
@@ -26,6 +28,7 @@ export interface MicroJournalSettings {
 export const DEFAULT_SETTINGS: MicroJournalSettings = {
 	feedFolder: 'Feed',
 	pageSize: 20,
+	previewLines: 12,
 	fetchLinkPreviews: false,
 	linkPreviewsAnswered: false,
 	signatureName: '',
@@ -34,6 +37,7 @@ export const DEFAULT_SETTINGS: MicroJournalSettings = {
 
 const MIN_PAGE_SIZE = 5;
 const MAX_PAGE_SIZE = 100;
+const MAX_PREVIEW_LINES = 100;
 
 function parseFolder(value: unknown): string {
 	if (typeof value !== 'string' || value.trim() === '') {
@@ -52,6 +56,14 @@ function parseName(value: unknown): string {
 		: '';
 }
 
+function parsePreviewLines(value: unknown): number {
+	const lines = typeof value === 'string' ? Number(value.trim() || NaN) : value;
+	if (typeof lines !== 'number' || !Number.isFinite(lines)) {
+		return DEFAULT_SETTINGS.previewLines;
+	}
+	return Math.min(MAX_PREVIEW_LINES, Math.max(0, Math.round(lines)));
+}
+
 function parsePageSize(value: unknown): number {
 	const size = typeof value === 'string' ? Number(value.trim() || NaN) : value;
 	if (typeof size !== 'number' || !Number.isFinite(size)) {
@@ -66,6 +78,7 @@ export function parseSettings(data: unknown): MicroJournalSettings {
 	return {
 		feedFolder: parseFolder(saved.feedFolder),
 		pageSize: parsePageSize(saved.pageSize),
+		previewLines: parsePreviewLines(saved.previewLines),
 		fetchLinkPreviews: saved.fetchLinkPreviews === true,
 		linkPreviewsAnswered: saved.linkPreviewsAnswered === true,
 		signatureName: parseName(saved.signatureName),
@@ -81,6 +94,10 @@ const TEXT = {
 	pageSize: {
 		name: 'Entries per page',
 		desc: `Number of entries to load at a time, from ${MIN_PAGE_SIZE} to ${MAX_PAGE_SIZE}.`,
+	},
+	previewLines: {
+		name: 'Preview length',
+		desc: `Long entries are cut off after this many lines, with a button to show the rest. Use 0 to always show entries in full. From 0 to ${MAX_PREVIEW_LINES}, and it applies the next time the feed is opened.`,
 	},
 	signatureName: {
 		name: 'Signature name',
@@ -119,6 +136,10 @@ export class MicroJournalSettingTab extends PluginSettingTab {
 					min: MIN_PAGE_SIZE,
 					max: MAX_PAGE_SIZE,
 				},
+			},
+			{
+				...TEXT.previewLines,
+				control: { type: 'number', key: 'previewLines', min: 0, max: MAX_PREVIEW_LINES },
 			},
 			{
 				...TEXT.signatureName,
@@ -167,6 +188,16 @@ export class MicroJournalSettingTab extends PluginSettingTab {
 				text
 					.setValue(String(settings.pageSize))
 					.onChange((value) => this.save('pageSize', value));
+			});
+
+		new Setting(containerEl)
+			.setName(TEXT.previewLines.name)
+			.setDesc(TEXT.previewLines.desc)
+			.addText((text) => {
+				text.inputEl.type = 'number';
+				text
+					.setValue(String(settings.previewLines))
+					.onChange((value) => this.save('previewLines', value));
 			});
 
 		new Setting(containerEl)

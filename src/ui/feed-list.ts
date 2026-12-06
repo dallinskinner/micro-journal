@@ -17,6 +17,8 @@ export class FeedList extends Component {
 	private sentinelEl!: HTMLElement;
 	private observer?: IntersectionObserver;
 	private cards = new Map<TFile, EntryCard>();
+	/** Entries the user has opened up in full, kept while the feed is open. */
+	private expanded = new Set<TFile>();
 	/** The end of what has been loaded. The next page starts after it. */
 	private last?: EntrySortKey;
 	/** Loading and updating both change the cards, so they take turns. */
@@ -150,7 +152,16 @@ export class FeedList extends Component {
 	private createCard(entry: Entry): EntryCard {
 		const element = this.listEl.createEl('article');
 		element.detach();
-		return this.addChild(new EntryCard(element, this.app, entry));
+		return this.addChild(
+			new EntryCard(element, this.app, entry, {
+				previewLines: this.options.previewLines(),
+				expanded: this.expanded.has(entry.file),
+				onToggle: (expanded) => {
+					if (expanded) this.expanded.add(entry.file);
+					else this.expanded.delete(entry.file);
+				},
+			}),
+		);
 	}
 
 	private removeCard(file: TFile, card: EntryCard) {

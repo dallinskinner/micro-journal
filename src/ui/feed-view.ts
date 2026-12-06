@@ -6,6 +6,8 @@ export const FEED_VIEW_TYPE = 'micro-journal-feed';
 
 export interface FeedViewOptions {
 	pageSize: () => number;
+	/** Lines of a long entry to show before folding the rest away. 0 means no folding. */
+	previewLines: () => number;
 	/** Opens the compose window. */
 	compose: () => void;
 }

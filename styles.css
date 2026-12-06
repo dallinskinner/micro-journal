@@ -192,6 +192,33 @@
 	user-select: text;
 }
 
+/* Long texts fold away their end. The fold's height is set in lines of text. */
+.micro-journal-clamp.is-collapsed {
+	max-height: calc(1.5em * var(--micro-journal-preview-lines, 12));
+	max-height: calc(1lh * var(--micro-journal-preview-lines, 12));
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3em), transparent);
+	mask-image: linear-gradient(to bottom, #000 calc(100% - 3em), transparent);
+}
+
+.micro-journal-clamp-content > :first-child {
+	margin-top: 0;
+}
+
+.micro-journal-clamp-content > :last-child {
+	margin-bottom: 0;
+}
+
+.micro-journal-card button.micro-journal-expand {
+	align-self: flex-start;
+	height: auto;
+	padding: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-accent);
+	font-size: var(--font-ui-small);
+}
+
 /* The gap between the card's parts is set on the card. */
 .micro-journal-card-body > :first-child {
 	margin-top: 0;

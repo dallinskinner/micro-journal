@@ -65,6 +65,7 @@ Some sites block these requests or provide no preview information. You can alway
 
 - **Feed folder:** the folder that holds your entries (default `Feed`).
 - **Entries per page:** how many entries the feed loads at a time (5 to 100, default 20).
+- **Preview length:** a long text is cut off after this many lines (default 12), with its end faded out and a **Show more** button under it. Select it again to fold the text back with **Show less**. Use 0 to always show entries in full. It applies the next time the feed is opened. Photos are never cut off, only a photo entry's caption.
 - **Signature name** and **Avatar:** see [Signature](#signature).
 - **Fetch link previews:** off until you enable it, here or in the prompt shown the first time you add a link.
 
