@@ -6,7 +6,8 @@ import {
 	MicroJournalSettingTab,
 	parseSettings,
 } from './settings';
-import { ComposeModal } from './ui/compose-modal';
+import { COMPOSE_VIEW_TYPE, ComposeView } from './ui/compose-view';
+import { openCompose } from './ui/open-compose';
 import { ComposeDraft, createDraft } from './ui/draft';
 import { FEED_VIEW_TYPE, FeedView } from './ui/feed-view';
 
@@ -26,8 +27,13 @@ export default class MicroJournalPlugin extends Plugin {
 			(leaf) =>
 				new FeedView(leaf, store, {
 					pageSize: () => this.settings.pageSize,
-					compose: () => new ComposeModal(this).open(),
+					compose: () => void openCompose(this),
 				}),
+		);
+		this.registerView(COMPOSE_VIEW_TYPE, (leaf) => new ComposeView(leaf, this));
+		// A compose view saved with the workspace would open empty after a restart.
+		this.app.workspace.onLayoutReady(() =>
+			this.app.workspace.detachLeavesOfType(COMPOSE_VIEW_TYPE),
 		);
 		registerCommands(this);
 		this.addSettingTab(new MicroJournalSettingTab(this.app, this));

@@ -1,176 +1,27 @@
-import { Modal, Notice, Setting } from 'obsidian';
-import { Attachments, createEntry } from '../entries/entry-writer';
-import { normalizeTags } from '../entries/format';
-import { parseHttpUrl } from '../links/url';
+import { Modal } from 'obsidian';
 import type MicroJournalPlugin from '../main';
-import { imageExtension } from '../photos/image-types';
-import type { NoteContent, PostType } from '../types';
-import { addLinkFields, addTypeSwitch } from './compose-fields';
-import { ComposeDraft, createDraft } from './draft';
-import { listenForImagePaste } from './image-paste';
-import { LinkPreview } from './link-preview';
-import { PhotoPicker } from './photo-picker';
+import { ComposeForm } from './compose-form';
 
-/** Quick compose window for a new entry. */
+/** The compose form in a window, used on desktop. */
 export class ComposeModal extends Modal {
-	private draft: ComposeDraft;
-	private preview?: LinkPreview;
-	private photos?: PhotoPicker;
-	private stopPasteListener?: () => void;
+	private form?: ComposeForm;
 
 	constructor(private plugin: MicroJournalPlugin) {
 		super(plugin.app);
-		this.draft = plugin.draft;
 	}
 
 	onOpen() {
-		const { draft } = this;
 		this.setTitle('New entry');
 		this.modalEl.addClass('micro-journal-compose');
-
-		const switchEl = this.contentEl.createDiv();
-		const photos = (this.photos = new PhotoPicker(this.contentEl, draft.photos));
-		const link = addLinkFields(this.contentEl, draft.link);
-		this.preview = new LinkPreview(this.plugin, link, draft.preview);
-		const textarea = this.contentEl.createEl('textarea', {
-			cls: 'micro-journal-compose-body',
-			attr: { rows: '8' },
-		});
-		textarea.value = draft.body;
-		textarea.addEventListener('input', () => {
-			draft.body = textarea.value;
-		});
-
-		const prompts: Record<PostType, string> = {
-			text: 'Write something…',
-			photo: 'Add a caption (optional)…',
-			link: 'Add a comment (optional)…',
-		};
-		const focus: Record<PostType, () => void> = {
-			text: () => textarea.focus(),
-			photo: () => photos.focus(),
-			link: () => link.urlInput.focus(),
-		};
-		// What was entered is kept when switching between types.
-		const selectType = addTypeSwitch(switchEl, draft.type, (type) => {
-			draft.type = type;
-			photos.containerEl.toggle(type === 'photo');
-			link.container.toggle(type === 'link');
-			textarea.placeholder = prompts[type];
-			focus[type]();
-		});
-
-		this.stopPasteListener = listenForImagePaste(this.modalEl.doc, (images) => {
-			// Unsupported images get a notice, without changing the post type.
-			const usable = images.some((file) => imageExtension(file.type, file.name));
-			if (usable && draft.type !== 'photo') {
-				selectType('photo');
-				textarea.focus();
-			}
-			photos.add(images);
-		});
-
-		new Setting(this.contentEl)
-			.setName('Tags')
-			.setDesc('Separate with spaces or commas.')
-			.addText((text) =>
-				text.setValue(draft.tags).onChange((value) => {
-					draft.tags = value;
-				}),
-			);
-
-		new Setting(this.contentEl)
-			.addButton((button) =>
-				button.setButtonText('Discard').onClick(() => {
-					this.plugin.draft = createDraft();
-					this.close();
-				}),
-			)
-			.addButton((button) =>
-				button
-					.setButtonText('Post')
-					.setCta()
-					.onClick(() => void this.post()),
-			);
-
-		this.scope.register(['Mod'], 'Enter', () => {
-			void this.post();
-			return false;
-		});
-
-		focus[draft.type]();
+		this.form = new ComposeForm(
+			this.plugin,
+			{ close: () => this.close(), scope: this.scope, showButtons: true },
+			this.contentEl,
+		);
 	}
 
 	onClose() {
-		this.stopPasteListener?.();
-		// The draft keeps what was entered; only what is on screen is released.
-		this.preview?.dispose();
-		this.photos?.dispose();
+		this.form?.dispose();
 		this.contentEl.empty();
-	}
-
-	/** The note to write, or a message saying what is missing. */
-	private buildContent(): NoteContent | string {
-		const { type, tags, body, photos, link } = this.draft;
-		const content: NoteContent = {
-			type,
-			created: new Date(),
-			tags: normalizeTags(tags),
-			body,
-		};
-		if (type === 'text') {
-			return body.trim() ? content : 'Write something before posting.';
-		}
-		if (type === 'photo') {
-			return photos.length > 0 ? content : 'Add a photo before posting.';
-		}
-		const url = parseHttpUrl(link.url);
-		if (!url) return 'Enter a URL that starts with http:// or https://.';
-		return {
-			...content,
-			link: {
-				url,
-				title: link.title.trim(),
-				description: link.description.trim(),
-				site: link.site.trim(),
-			},
-		};
-	}
-
-	/** Only the files that belong to the type being posted. */
-	private attachments(content: NoteContent): Attachments {
-		return {
-			photos: content.type === 'photo' ? [...this.draft.photos] : undefined,
-			preview: content.link && this.preview?.imageFor(content.link.url),
-		};
-	}
-
-	private async post() {
-		const { draft } = this;
-		if (draft.saving) return;
-		const content = this.buildContent();
-		if (typeof content === 'string') {
-			new Notice(content);
-			return;
-		}
-		draft.saving = true;
-		try {
-			const file = await createEntry(
-				this.app,
-				this.plugin.settings.feedFolder,
-				content,
-				this.attachments(content),
-			);
-			if (this.plugin.draft === draft) this.plugin.draft = createDraft();
-			new Notice(`Posted to ${file.path}`);
-			this.close();
-		} catch (error) {
-			draft.saving = false;
-			// The window stays open, and the draft is kept either way.
-			console.error('Micro Journal: could not save the entry', error);
-			new Notice(
-				`Could not save the entry. ${error instanceof Error ? error.message : ''}`,
-			);
-		}
 	}
 }

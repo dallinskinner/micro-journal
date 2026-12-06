@@ -6,7 +6,7 @@ Developed and tried on Windows. It has not been tested on iPhone or iPad yet.
 
 ## Posting
 
-Open the compose window with the **New entry** ribbon icon, the **Micro Journal: New entry** command, or the button at the top of the feed. Choose a type:
+Open the compose form with the **New entry** ribbon icon, the **Micro Journal: New entry** command, or the button at the top of the feed. On a computer it opens in a window. On a phone or tablet it opens as a full-screen tab, with **Discard** and **Post** as icons in the header. Choose a type:
 
 - **Text:** write your text.
 - **Photo:** select **Add photos** or paste images, and write a caption if you like. Pasting an image while writing another type of post switches to **Photo**.
@@ -14,7 +14,7 @@ Open the compose window with the **New entry** ribbon icon, the **Micro Journal:
 
 Add tags if you like, and select **Post** (or press Ctrl+Enter, Cmd+Enter on Apple devices).
 
-If you close the window before posting, your draft is kept until you post it, select **Discard**, or quit Obsidian.
+If you close the form before posting, your draft is kept until you post it, select **Discard**, or quit Obsidian.
 
 ## Feed
 
@@ -65,6 +65,7 @@ Requires Obsidian 1.7.2 or later. Run `npm install` and `npm run build`, then co
 
 - `npm run dev` to build in watch mode.
 - `npm run dev:vault` to build into a vault. First copy `.env.example` to `.env` and set your vault's plugin folder.
+- `npm run deploy` to build for production and copy the result to the vault set as `OBSIDIAN_DEPLOY_DIR` in `.env`.
 - `npm test` and `npm run lint` to check changes. Tests need Node 22.18 or later.
 - `npm run seed` to add 200 dummy entries to the vault in `.env`, and `npm run seed -- --clean` to delete them.
 

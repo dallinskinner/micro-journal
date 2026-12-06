@@ -1,9 +1,9 @@
 import type MicroJournalPlugin from './main';
-import { ComposeModal } from './ui/compose-modal';
+import { openCompose } from './ui/open-compose';
 import { openFeed } from './ui/open-feed';
 
 export function registerCommands(plugin: MicroJournalPlugin) {
-	const compose = () => new ComposeModal(plugin).open();
+	const compose = () => void openCompose(plugin);
 
 	plugin.addCommand({
 		id: 'new-entry',
