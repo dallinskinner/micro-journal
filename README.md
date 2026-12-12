@@ -11,7 +11,7 @@ Open the compose form with the **New entry** ribbon icon, the **Micro Journal: N
 - **Text:** write your text.
 - **Photo:** select **Add photos** or paste images, and write a caption if you like. Pasting an image while writing another type of post switches to **Photo**.
 - **Link:** enter a web address and, if you like, a title and a comment.
-- **Chat:** save a conversation with an AI model. Give it an optional title and the model's name, then add the messages one at a time, choosing for each whether it is yours or the model's. Paste the model's replies as they are, since formatting such as links, bold text, lists and code survives.
+- **Chat:** save a conversation with an AI model. Give it an optional title and the model's name, then add the messages one at a time, choosing for each whether it is yours or the model's. Paste the model's replies as they are, since formatting such as links, bold text, lists and code survives. When you copy text from a web page, such as a reply selected in Gemini or ChatGPT, the plugin pastes its formatting as markdown, so lists, links and headings come through instead of being flattened. Text that is already markdown, such as what an app's own **Copy** button gives, is pasted as it is. To paste plain text on purpose, use **Paste as plain text** (Ctrl+Shift+V, or Cmd+Shift+V on Apple devices).
 
 Add tags if you like, and select **Post** (or press Ctrl+Enter, Cmd+Enter on Apple devices).
 
