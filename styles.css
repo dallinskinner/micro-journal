@@ -44,6 +44,10 @@
 	min-width: 0;
 }
 
+.micro-journal-link-title {
+	font-weight: var(--font-semibold);
+}
+
 .micro-journal-link-description {
 	display: -webkit-box;
 	-webkit-box-orient: vertical;
