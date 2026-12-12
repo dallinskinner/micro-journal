@@ -29,7 +29,7 @@ The name and avatar are stored in each note's `signature` and `avatar` propertie
 
 Open it with the **Open feed** ribbon icon or the **Micro Journal: Open feed** command. Entries load a page at a time as you scroll, and the feed updates itself when notes in the feed folder change.
 
-Each card can open its note or delete it. Deleting asks first, and offers to delete the entry's images that no other note or canvas uses. References kept elsewhere, such as in other plugins' data, are not detected. Selecting a tag searches for it, using a part of Obsidian's search that plugins are not officially offered, so a future update could break it.
+Tap a picture in an entry to see it full-screen. Swipe up or down, or press Escape, to close it, and swipe sideways, or use the arrow keys, to move between an entry's pictures. When you have opened a long text with **Show more**, **Show less** stays at the bottom of the screen while you read, so you don't have to scroll to the end to fold it. Each card can open its note or delete it. Deleting asks first, and offers to delete the entry's images that no other note or canvas uses. References kept elsewhere, such as in other plugins' data, are not detected. Selecting a tag searches for it, using a part of Obsidian's search that plugins are not officially offered, so a future update could break it.
 
 ## Entry format
 

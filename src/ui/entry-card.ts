@@ -16,6 +16,7 @@ import { addSignature, avatarSource } from '../signature/signature';
 import type { Entry } from '../types';
 import { ConfirmDeleteModal } from './confirm-delete-modal';
 import { addLinkBlock } from './link-block';
+import { LightboxHandle, openLightbox } from './lightbox';
 import { searchForTag } from './open-search';
 
 export interface EntryCardOptions {
@@ -32,6 +33,7 @@ export class EntryCard extends MarkdownRenderChild {
 	/** Settles when the card's markdown has been rendered, or has failed to. */
 	rendered: Promise<void> = Promise.resolve();
 	private isUnloaded = false;
+	private lightbox?: LightboxHandle;
 
 	constructor(
 		containerEl: HTMLElement,
@@ -82,6 +84,7 @@ export class EntryCard extends MarkdownRenderChild {
 
 	onunload() {
 		this.isUnloaded = true;
+		this.lightbox?.close();
 	}
 
 	/** The button at the end of the header that opens the entry's menu. */
@@ -165,6 +168,8 @@ export class EntryCard extends MarkdownRenderChild {
 			button.toggle(isLong);
 			button.setText(expanded ? 'Show less' : 'Show more');
 			button.setAttribute('aria-expanded', String(expanded));
+			// Opened, the button follows the reader down a long text, so it is always within reach.
+			button.toggleClass('is-expanded', expanded);
 		};
 		this.registerDomEvent(button, 'click', () => {
 			expanded = !expanded;
@@ -184,9 +189,31 @@ export class EntryCard extends MarkdownRenderChild {
 		return MarkdownRenderer.render(this.app, markdown, el, this.entry.file.path, this);
 	}
 
+	/** Opens a picture from this entry full-screen, with the entry's other pictures a swipe away. */
+	private showPicture(picture: HTMLImageElement) {
+		const body = picture.closest('.micro-journal-card-body');
+		const pictures = Array.from(body?.querySelectorAll('img') ?? []).filter(
+			(image) => !image.hasClass('emoji') && !image.closest('a'),
+		);
+		const sources = pictures.map((image) => image.currentSrc || image.src);
+		this.lightbox?.close();
+		this.lightbox = openLightbox(
+			this.containerEl.doc,
+			sources,
+			Math.max(0, pictures.indexOf(picture)),
+		);
+	}
+
 	/** Links to notes and tags don't work in a custom view unless handled here. */
 	private handleLink(event: MouseEvent) {
 		const target = event.target as HTMLElement;
+		// A picture in the entry opens large, unless it is part of a link.
+		const picture = target.closest('img');
+		if (picture && picture.closest('.micro-journal-card-body') && !picture.closest('a')) {
+			event.preventDefault();
+			this.showPicture(picture);
+			return;
+		}
 		const link = target.closest('a.internal-link, a.tag');
 		if (!link) return;
 		event.preventDefault();
