@@ -1,6 +1,6 @@
 import { App, normalizePath, TFile } from 'obsidian';
 import type { PreviewImage } from '../links/fetch-preview';
-import { imageExtension } from '../photos/image-types';
+import { detectImageExtension } from '../photos/image-types';
 import { composePhotoBody } from '../photos/photo-body';
 import type { NoteContent } from '../types';
 import { availableName, buildNote, formatFileStamp } from './format';
@@ -50,13 +50,14 @@ async function addAttachments(
 ): Promise<NoteContent> {
 	const embeds: string[] = [];
 	for (const [index, photo] of photos.entries()) {
-		const extension = imageExtension(photo.type, photo.name);
+		const data = await photo.arrayBuffer();
+		const extension = detectImageExtension(new Uint8Array(data), photo.type, photo.name);
 		if (!extension) throw new Error(`"${photo.name}" is not a supported image.`);
 		const file = await saveAttachment(
 			app,
 			`${name}-photo-${index + 1}.${extension}`,
 			notePath,
-			await photo.arrayBuffer(),
+			data,
 		);
 		saved.push(file);
 		// Follows the user's link format settings.
@@ -73,7 +74,7 @@ async function addAttachments(
 	if (preview && content.link) {
 		const file = await saveAttachment(
 			app,
-			`${name}-preview.${preview.extension}`,
+			`${name}-preview.${detectImageExtension(new Uint8Array(preview.data), preview.mimeType, '') ?? preview.extension}`,
 			notePath,
 			preview.data,
 		);

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { imageExtension, isImageExtension } from '../src/photos/image-types.ts';
+import {
+	detectImageExtension,
+	imageExtension,
+	isImageExtension,
+	sniffImageExtension,
+} from '../src/photos/image-types.ts';
 import { pastedImages } from '../src/photos/paste.ts';
 import { composePhotoBody, splitLeadingEmbeds } from '../src/photos/photo-body.ts';
 
@@ -37,4 +42,31 @@ void test('takes images from a paste unless it is really text', () => {
 	assert.deepEqual(pastedImages('image.png\n', [image]), [image]);
 	assert.deepEqual(pastedImages('Copied cells', [image]), []);
 	assert.deepEqual(pastedImages('https://example.com', []), []);
+});
+
+const bytes = (...values: (number | string)[]) =>
+	Uint8Array.from(values.flatMap((value) => typeof value === 'number' ? [value] : Array.from(value, (c) => c.charCodeAt(0))));
+
+void test('recognises images by their first bytes', () => {
+	assert.equal(sniffImageExtension(bytes('GIF89a', 1, 2)), 'gif');
+	assert.equal(sniffImageExtension(bytes('GIF87a')), 'gif');
+	assert.equal(sniffImageExtension(bytes(0x89, 'PNG\r\n\x1a\n')), 'png');
+	assert.equal(sniffImageExtension(bytes(0xff, 0xd8, 0xff, 0xe0)), 'jpg');
+	assert.equal(sniffImageExtension(bytes('RIFF', 0, 0, 0, 0, 'WEBP')), 'webp');
+	assert.equal(sniffImageExtension(bytes(0, 0, 0, 0x1c, 'ftypavif')), 'avif');
+	assert.equal(sniffImageExtension(bytes(0, 0, 0, 0x18, 'ftypheic')), 'heic');
+	assert.equal(sniffImageExtension(bytes('BM', 1, 2)), 'bmp');
+	assert.equal(sniffImageExtension(bytes('hello world')), null);
+	assert.equal(sniffImageExtension(bytes()), null);
+});
+
+void test('trusts the contents over the reported type', () => {
+	const jpeg = bytes(0xff, 0xd8, 0xff, 0xe0);
+	assert.equal(detectImageExtension(jpeg, 'image/png', 'pasted.png'), 'jpg');
+	assert.equal(detectImageExtension(bytes('GIF89a'), '', 'x'), 'gif');
+	// An iPhone photo that claims to be a JPEG can't be shown.
+	assert.equal(detectImageExtension(bytes(0, 0, 0, 0x18, 'ftypheic'), 'image/jpeg', 'a.jpg'), null);
+	// Unrecognised contents fall back to the type and name.
+	assert.equal(detectImageExtension(bytes('????'), 'image/webp', 'a'), 'webp');
+	assert.equal(detectImageExtension(bytes('????'), 'text/plain', 'a.txt'), null);
 });
