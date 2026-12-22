@@ -95,11 +95,15 @@ export class ComposeForm {
 		new Setting(parent)
 			.setName('Tags')
 			.setDesc('Separate with spaces or commas.')
-			.addText((text) =>
+			.addText((text) => {
+				// Tags are typed as written, so the phone keyboard shouldn't capitalize or correct them.
+				text.inputEl.autocapitalize = 'off';
+				text.inputEl.spellcheck = false;
+				text.inputEl.setAttribute('autocorrect', 'off');
 				text.setValue(draft.tags).onChange((value) => {
 					draft.tags = value;
-				}),
-			);
+				});
+			});
 		if (host.showButtons) {
 			new Setting(parent)
 				.addButton((button) => button.setButtonText('Discard').onClick(() => this.discard()))
