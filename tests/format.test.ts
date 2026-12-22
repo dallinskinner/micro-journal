@@ -4,6 +4,7 @@ import {
 	affectsFeed,
 	availableName,
 	buildNote,
+	parsePhotoLayout,
 	compareEntries,
 	formatCreated,
 	formatFileStamp,
@@ -160,4 +161,24 @@ void test('writes the model of a conversation after the signature', () => {
 		}),
 		'---\ntype: conversation\ncreated: 2026-12-05T04:08:09\ntags: []\nsignature: "Me"\nmodel: "Claude"\n---\n> [!me]\n> Hi\n',
 	);
+});
+
+void test('writes the layout of a photo entry only when it is not the default', () => {
+	const date = new Date(2026, 11, 5, 4, 8, 9);
+	assert.equal(
+		buildNote({ type: 'photo', created: date, tags: [], body: '![[a.jpg]]', layout: 'single' }),
+		'---\ntype: photo\ncreated: 2026-12-05T04:08:09\ntags: []\nlayout: single\n---\n![[a.jpg]]\n',
+	);
+	assert.equal(
+		buildNote({ type: 'photo', created: date, tags: [], body: '![[a.jpg]]', layout: 'grid' }),
+		'---\ntype: photo\ncreated: 2026-12-05T04:08:09\ntags: []\n---\n![[a.jpg]]\n',
+	);
+});
+
+void test('a layout that is missing or unknown is a grid', () => {
+	assert.equal(parsePhotoLayout('single'), 'single');
+	assert.equal(parsePhotoLayout('grid'), 'grid');
+	assert.equal(parsePhotoLayout(undefined), 'grid');
+	assert.equal(parsePhotoLayout('banana'), 'grid');
+	assert.equal(parsePhotoLayout(2), 'grid');
 });

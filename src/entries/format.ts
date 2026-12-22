@@ -1,5 +1,5 @@
 // Pure functions with no Obsidian imports, so they can be tested in Node.
-import type { EntrySortKey, NoteContent, PostType } from '../types';
+import type { EntrySortKey, NoteContent, PhotoLayout, PostType } from '../types';
 
 function pad(value: number, length = 2): string {
 	return String(value).padStart(length, '0');
@@ -90,6 +90,11 @@ export function parsePostType(value: unknown): PostType {
 	return value === 'photo' || value === 'link' || value === 'conversation' ? value : 'text';
 }
 
+/** Notes without a recognised layout show their pictures in a grid. */
+export function parsePhotoLayout(value: unknown): PhotoLayout {
+	return value === 'single' ? 'single' : 'grid';
+}
+
 /**
  * Cleans up tags typed by hand or read from frontmatter. Accepts a list or a
  * string separated by commas or spaces. Removes `#`, characters Obsidian does
@@ -136,6 +141,7 @@ export function buildNote(content: NoteContent): string {
 	if (content.signature?.name) lines.push(`signature: ${quote(content.signature.name)}`);
 	if (content.signature?.avatar) lines.push(`avatar: ${quote(content.signature.avatar)}`);
 	if (content.model) lines.push(`model: ${quote(content.model)}`);
+	if (content.layout === 'single') lines.push('layout: single');
 	if (content.link) {
 		const { url, title, description, site, image } = content.link;
 		for (const [key, value] of Object.entries({ url, title, description, site, image })) {

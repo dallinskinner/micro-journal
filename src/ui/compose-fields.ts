@@ -8,24 +8,30 @@ const TYPE_LABELS: Record<PostType, string> = {
 	conversation: 'Chat',
 };
 
-/** A row of buttons for choosing the post type. Returns a function that chooses one. */
-export function addTypeSwitch(
+/** A row of equal buttons for choosing one value. Returns a function that chooses one. */
+export function addSegmentedButtons<T extends string>(
 	parent: HTMLElement,
-	initial: PostType,
-	onChange: (type: PostType) => void,
-): (type: PostType) => void {
+	labels: Record<T, string>,
+	initial: T,
+	onChange: (value: T) => void,
+	label?: string,
+): (value: T) => void {
 	const row = parent.createDiv({ cls: 'micro-journal-type-switch' });
-	const buttons = new Map<PostType, HTMLButtonElement>();
-	const select = (type: PostType) => {
+	if (label) {
+		row.setAttribute('role', 'group');
+		row.setAttribute('aria-label', label);
+	}
+	const buttons = new Map<T, HTMLButtonElement>();
+	const select = (type: T) => {
 		for (const [other, button] of buttons) {
 			button.toggleClass('mod-cta', other === type);
 			button.setAttribute('aria-pressed', String(other === type));
 		}
 		onChange(type);
 	};
-	for (const type of Object.keys(TYPE_LABELS) as PostType[]) {
+	for (const type of Object.keys(labels) as T[]) {
 		const button = row.createEl('button', {
-			text: TYPE_LABELS[type],
+			text: labels[type],
 			attr: { type: 'button' },
 		});
 		button.addEventListener('click', () => select(type));
@@ -33,6 +39,15 @@ export function addTypeSwitch(
 	}
 	select(initial);
 	return select;
+}
+
+/** A row of buttons for choosing the post type. Returns a function that chooses one. */
+export function addTypeSwitch(
+	parent: HTMLElement,
+	initial: PostType,
+	onChange: (type: PostType) => void,
+): (type: PostType) => void {
+	return addSegmentedButtons(parent, TYPE_LABELS, initial, onChange);
 }
 
 export interface LinkDraft {

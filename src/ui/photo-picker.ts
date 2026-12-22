@@ -1,5 +1,13 @@
 import { Notice, setIcon, Setting } from 'obsidian';
 import { ACCEPTED_IMAGES, imageExtension } from '../photos/image-types';
+import type { PhotoLayout } from '../types';
+import { addSegmentedButtons } from './compose-fields';
+import type { ComposeDraft } from './draft';
+
+const LAYOUT_LABELS: Record<PhotoLayout, string> = {
+	grid: 'Grid',
+	single: 'Full width',
+};
 
 /** Chooses the images of a photo entry. Nothing is saved until posting. */
 export class PhotoPicker {
@@ -9,10 +17,16 @@ export class PhotoPicker {
 	/** Addresses of the thumbnails on screen. */
 	private addresses = new Set<string>();
 
-	/** `photos` is the draft's list of chosen files, in order. It is changed here. */
+	private layoutEl!: HTMLElement;
+
+	/** The draft's list of chosen files, in order, is changed here. */
+	private get photos(): File[] {
+		return this.draft.photos;
+	}
+
 	constructor(
 		parent: HTMLElement,
-		private photos: File[],
+		private draft: Pick<ComposeDraft, 'photos' | 'photoLayout'>,
 	) {
 		this.containerEl = parent.createDiv();
 		const input = this.containerEl.createEl('input', {
@@ -32,7 +46,23 @@ export class PhotoPicker {
 		this.thumbnailsEl = this.containerEl.createDiv({
 			cls: 'micro-journal-thumbnails',
 		});
-		for (const file of photos) this.addThumbnail(file);
+		for (const file of this.photos) this.addThumbnail(file);
+		// A single picture looks the same either way, so the choice waits for a second.
+		this.layoutEl = this.containerEl.createDiv({ cls: 'micro-journal-photo-layout' });
+		addSegmentedButtons(
+			this.layoutEl,
+			LAYOUT_LABELS,
+			draft.photoLayout,
+			(layout) => {
+				draft.photoLayout = layout;
+			},
+			'Photo layout',
+		);
+		this.updateLayout();
+	}
+
+	private updateLayout() {
+		this.layoutEl.toggle(this.photos.length > 1);
 	}
 
 	focus() {
@@ -48,6 +78,7 @@ export class PhotoPicker {
 			this.photos.push(file);
 			this.addThumbnail(file);
 		}
+		this.updateLayout();
 	}
 
 	/** Releases the thumbnails. The chosen files stay in the list. */
@@ -72,6 +103,7 @@ export class PhotoPicker {
 			const index = this.photos.indexOf(file);
 			if (index !== -1) this.photos.splice(index, 1);
 			item.remove();
+			this.updateLayout();
 		});
 	}
 }

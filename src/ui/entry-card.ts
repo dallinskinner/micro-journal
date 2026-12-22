@@ -128,8 +128,8 @@ export class EntryCard extends MarkdownRenderChild {
 			const { embeds, rest } = splitLeadingEmbeds(markdown);
 			if (embeds.length > 0) {
 				const grid = body.createDiv({ cls: 'micro-journal-photos' });
-				grid.toggleClass('is-grid', embeds.length > 1);
-				// A paragraph each, so every image is its own grid cell.
+				grid.toggleClass('is-grid', embeds.length > 1 && this.entry.layout !== 'single');
+				// A paragraph each, so every image is its own grid cell, or its own row.
 				await this.render(embeds.join('\n\n'), grid);
 			}
 			await this.render(rest, this.foldable(body.createDiv()));

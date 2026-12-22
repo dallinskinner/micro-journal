@@ -1,7 +1,7 @@
 import type { FrontMatterCache, TFile } from 'obsidian';
 import { parseHttpUrl } from '../links/url';
 import type { Entry, EntryLink, Signature } from '../types';
-import { normalizeTags, parsePostType, resolveCreated } from './format';
+import { normalizeTags, parsePhotoLayout, parsePostType, resolveCreated } from './format';
 
 function parseLink(frontmatter: FrontMatterCache | undefined): EntryLink | undefined {
 	const url = parseHttpUrl(frontmatter?.url);
@@ -37,6 +37,7 @@ export function parseEntry(
 		type,
 		link: type === 'link' ? parseLink(frontmatter) : undefined,
 		signature: parseSignature(frontmatter),
+		layout: parsePhotoLayout(frontmatter?.layout),
 		created: resolveCreated(frontmatter?.created, file.basename, file.stat.ctime),
 		tags: normalizeTags(frontmatter?.tags),
 	};

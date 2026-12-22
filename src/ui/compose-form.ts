@@ -45,7 +45,7 @@ export class ComposeForm {
 			{ small: true },
 		);
 		const switchEl = parent.createDiv();
-		const photos = (this.photos = new PhotoPicker(parent, draft.photos));
+		const photos = (this.photos = new PhotoPicker(parent, draft));
 		const link = addLinkFields(parent, draft.link);
 		this.preview = new LinkPreview(plugin, link, draft.preview);
 		const chat = addConversationFields(parent, draft.conversation, plugin.settings.conversationModel);
@@ -133,7 +133,7 @@ export class ComposeForm {
 
 	/** The note to write, or a message saying what is missing. */
 	private buildContent(): NoteContent | string {
-		const { type, tags, body, photos, link, conversation } = this.draft;
+		const { type, tags, body, photos, photoLayout, link, conversation } = this.draft;
 		const { settings } = this.plugin;
 		const content: NoteContent = {
 			type,
@@ -156,7 +156,9 @@ export class ComposeForm {
 			};
 		}
 		if (type === 'photo') {
-			return photos.length > 0 ? content : 'Add a photo before posting.';
+			if (photos.length === 0) return 'Add a photo before posting.';
+			// Only written when it matters: several pictures, laid out other than the default.
+			return photos.length > 1 && photoLayout === 'single' ? { ...content, layout: photoLayout } : content;
 		}
 		const url = parseHttpUrl(link.url);
 		if (!url) return 'Enter a URL that starts with http:// or https://.';

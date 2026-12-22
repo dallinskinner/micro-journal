@@ -1,6 +1,6 @@
 import type { PreviewImage } from '../links/fetch-preview';
 import type { Message } from '../conversation/format';
-import type { PostType } from '../types';
+import type { PhotoLayout, PostType } from '../types';
 import type { LinkDraft } from './compose-fields';
 
 export interface ConversationDraft {
@@ -32,6 +32,7 @@ export interface ComposeDraft {
 	link: LinkDraft;
 	conversation: ConversationDraft;
 	photos: File[];
+	photoLayout: PhotoLayout;
 	preview: LinkPreviewState;
 	/** True while posting, and from then on if it worked. */
 	saving: boolean;
@@ -45,6 +46,7 @@ export function createDraft(): ComposeDraft {
 		link: { url: '', title: '', description: '', site: '' },
 		conversation: { title: '', model: '', messages: [{ role: 'me', text: '' }] },
 		photos: [],
+		photoLayout: 'grid',
 		preview: { autoTitle: '', complete: false, found: false },
 		saving: false,
 	};
