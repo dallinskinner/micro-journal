@@ -126,13 +126,19 @@ export class EntryCard extends MarkdownRenderChild {
 				return;
 			}
 			const { embeds, rest } = splitLeadingEmbeds(markdown);
+			// Pictures stacked one per row make a tall post, so the pictures and the
+			// caption fold together. A grid is compact, and only its caption folds.
+			const stacked = embeds.length > 1 && this.entry.layout === 'single';
+			const folded = stacked ? body.createDiv({ cls: 'micro-journal-folded-photos' }) : undefined;
+			const into = folded ? this.foldable(folded) : body;
 			if (embeds.length > 0) {
-				const grid = body.createDiv({ cls: 'micro-journal-photos' });
-				grid.toggleClass('is-grid', embeds.length > 1 && this.entry.layout !== 'single');
+				const grid = into.createDiv({ cls: 'micro-journal-photos' });
+				grid.toggleClass('is-grid', embeds.length > 1 && !stacked);
 				// A paragraph each, so every image is its own grid cell, or its own row.
 				await this.render(embeds.join('\n\n'), grid);
 			}
-			await this.render(rest, this.foldable(body.createDiv()));
+			if (folded) await this.render(rest, into.createDiv());
+			else await this.render(rest, this.foldable(body.createDiv()));
 		} catch (error) {
 			console.error('Micro Journal: could not display an entry', error);
 			body.setText('Could not display this entry.');

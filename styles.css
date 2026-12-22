@@ -240,7 +240,7 @@
 }
 
 /* Text sits closer to the header than an image does, so it gets a little more room. */
-.micro-journal-card-header + .micro-journal-card-body > :first-child:not(.micro-journal-photos) {
+.micro-journal-card-header + .micro-journal-card-body > :first-child:not(.micro-journal-photos, .micro-journal-folded-photos) {
 	margin-top: var(--size-4-2);
 }
 
