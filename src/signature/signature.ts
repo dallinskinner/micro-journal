@@ -42,11 +42,10 @@ export function addSignature(
 	parent: HTMLElement,
 	name: string | undefined,
 	avatarSrc: string | undefined,
-	options: { small?: boolean; prefix?: string } = {},
+	options: { small?: boolean } = {},
 ): HTMLElement {
 	const row = parent.createDiv({ cls: 'micro-journal-signature' });
 	row.toggleClass('is-small', Boolean(options.small));
-	if (options.prefix) row.createSpan({ cls: 'micro-journal-signature-prefix', text: options.prefix });
 	if (avatarSrc) {
 		row.createEl('img', {
 			cls: 'micro-journal-signature-avatar',

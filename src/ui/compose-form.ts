@@ -42,7 +42,7 @@ export class ComposeForm {
 			parent,
 			signature?.name || undefined,
 			signature?.avatar ? plugin.app.vault.getResourcePath(signature.avatar) : undefined,
-			{ small: true, prefix: 'Posting as' },
+			{ small: true },
 		);
 		const switchEl = parent.createDiv();
 		const photos = (this.photos = new PhotoPicker(parent, draft.photos));

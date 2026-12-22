@@ -11,6 +11,12 @@
 	margin-bottom: var(--size-4-3);
 }
 
+/* Equal-width buttons that share the row on a phone, and stop growing on wider screens. */
+.micro-journal-type-switch button {
+	flex: 1 1 0;
+	max-width: 140px;
+}
+
 .micro-journal-card a.micro-journal-link {
 	display: block;
 	margin: 0;
@@ -296,7 +302,7 @@
 
 .micro-journal-signature.is-small {
 	gap: var(--size-4-2);
-	margin-bottom: var(--size-4-3);
+	margin: var(--size-4-3) 0 var(--size-4-5);
 	color: var(--text-muted);
 }
 
