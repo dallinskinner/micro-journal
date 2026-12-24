@@ -235,6 +235,12 @@
 	margin-top: 0;
 }
 
+/* Set list items, nested ones too, apart by about a third of a line. */
+.micro-journal-card-body li + li,
+.micro-journal-card-body li > :is(ul, ol) > li:first-child {
+	margin-top: calc(0.35em * var(--line-height-normal));
+}
+
 .micro-journal-card-body > :last-child {
 	margin-bottom: 0;
 }
